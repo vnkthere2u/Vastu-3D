@@ -1,0 +1,17 @@
+{
+ "name": "VARA Vastu · 3D Home Explorer",
+ "short_name": "VARA Vastu",
+ "description": "Interactive 3D Vastu concept homes on the 16-zone chakra. Concept design by VARA Vastu.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": ["fullscreen", "standalone"],
+ "orientation": "any",
+ "background_color": "#0b1020",
+ "theme_color": "#0b1020",
+ "icons": [
+  {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

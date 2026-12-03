@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VARA Vastu · 3D Home Explorer</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VARA Vastu">
+<meta name="description" content="Interactive 3D Vastu concept homes on the 16-zone chakra. Concept design by VARA Vastu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet luxury consultancy — precise, unhurried, premium
+   IDEA: the VARA mark (square, circle, gold star) as a compass mat beneath an architect's white model
+   PICTURE: the 3D home itself on its 16-zone mat, inside a navy-and-gold frame taken from the logo
+   COLOUR and TYPE: logo navy #0b1020 and gold #cda455 lead; ivory by day; Jost (the logo's geometric letters) + Manrope
+   LAYOUT: navy brand band, layout strip, model beside a live reading panel, then three locked reference vaults */
+:root{color-scheme:light dark;
+ --navy:#0b1020;--gold:#cda455;
+ --bg:light-dark(#f4f0e8,#0b1020);--panel:light-dark(#fffdf8,#111a2d);--ink:light-dark(#121a2e,#ece6d8);
+ --mute:light-dark(#5d6371,#9ba1b0);--line:light-dark(#e1d9c9,#222c43);--soft:light-dark(#f1ebdf,#172139);
+ --accent:light-dark(#9a7330,#d8ae5f);
+ --stage:light-dark(radial-gradient(ellipse at 50% 38%,#fffdf8 0%,#ece5d6 100%),radial-gradient(ellipse at 50% 38%,#1b2642 0%,#0a0f1d 100%));
+ --ideal:#2f8a4a;--good:#5e9e44;--ok:#b98a24;--fix:#cf6a28;--bad:#c23b33;--space:#7c6d66}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jost,Manrope,sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1340px;margin:0 auto}
+button{font:inherit;color:inherit}
+.brand{background:radial-gradient(ellipse at 80% -40%,rgba(205,164,85,.22),transparent 55%),linear-gradient(180deg,#0d1427,#0b1020);color:#f4f0e8;padding-block:18px 26px;border-bottom:1px solid rgba(205,164,85,.35)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lock-up{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}
+.lock-up img{width:58px;height:auto}
+.word{font-family:Jost,sans-serif;font-weight:300;line-height:1}
+.word b{display:block;font-weight:400;font-size:24px;letter-spacing:.42em;padding-bottom:5px;border-bottom:1px solid rgba(244,240,232,.7)}
+.word span{display:block;font-size:13px;letter-spacing:.62em;padding-top:5px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fs{background:none;border:1px solid rgba(205,164,85,.45);color:#f1dfb5;border-radius:99px;min-height:44px;padding:4px 16px;cursor:pointer;font-size:14px}
+.theme{display:flex;border:1px solid rgba(205,164,85,.45);border-radius:99px;padding:3px}
+.theme button{background:none;border:0;color:#d9d3c5;min-height:36px;padding:4px 14px;border-radius:99px;cursor:pointer;font-size:14px}
+.theme button[aria-pressed=true]{background:var(--gold);color:#0b1020;font-weight:600}
+.hero{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.hero h1{font-size:clamp(30px,4.2vw,50px);font-weight:300;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{margin:.5em 0 0;color:#c9c4b8;max-width:68ch}
+.cd{font-size:14px;color:#d9c08a;border:1px solid rgba(205,164,85,.45);border-radius:99px;padding:5px 14px;white-space:nowrap}
+.picker{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
+.pk{flex:0 0 auto;width:188px;scroll-snap-align:start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.pk[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--soft)}
+.pk b{display:block;font:400 21px Jost,sans-serif}
+.pk span{display:block;font-size:13px;color:var(--mute)}
+.pk i{font-style:normal;font-size:13px;color:var(--accent);font-weight:600}
+.prow{display:flex;align-items:center;gap:10px}
+.prow .picker{flex:1}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);cursor:pointer;flex:none;font-size:18px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp>span{font-size:13px;color:var(--mute);margin-right:2px}
+.chip{font:600 14px Manrope,sans-serif;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.pk:focus-visible,.nav:focus-visible,input:focus-visible,summary:focus-visible,.theme button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{width:150px;accent-color:var(--gold)}
+.tilt{font-variant-numeric:tabular-nums;font-size:14px;width:3.2em}
+main.band{padding-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.stage{position:relative;height:clamp(460px,72vh,800px);border-radius:16px;background:var(--stage);overflow:hidden;border:1px solid var(--line);touch-action:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-50%);font:600 12px Manrope,sans-serif;white-space:nowrap;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);padding:2px 9px 2px 6px;border-radius:99px;border:1px solid var(--line);display:flex;gap:5px;align-items:center;transition:transform .15s}
+.lb i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.lb.on{transform:translate(-50%,-50%) scale(1.12);border-color:var(--accent)}
+.lb.door{background:var(--navy);color:#f1dfb5;border-color:var(--gold)}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 82%,transparent);padding:4px 10px;border-radius:8px}
+.views{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.compass{position:absolute;right:12px;top:12px;width:66px;height:66px}
+.wm{position:absolute;left:14px;top:12px;width:46px;opacity:.85;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;text-align:center;padding:20px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-height:clamp(460px,72vh,800px);overflow:auto}
+.zs{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--soft);margin-bottom:14px;min-height:44px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+aside h2{font-size:28px}
+aside h3{font-size:18px;margin:18px 0 6px;font-weight:500}
+.rhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pill{font:700 12px Manrope,sans-serif;color:#fff;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.cov{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3em;gap:4px 8px;align-items:center;font-size:13px}
+.cov .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.cov .bar i{display:block;height:100%}
+.cov span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:12px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+dl.g{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:7px 10px;margin:0;font-size:14px}
+dl.g dt{color:var(--mute)}dl.g dd{margin:0}
+.sw{display:inline-flex;align-items:center;gap:5px;margin:0 10px 2px 0;white-space:nowrap}
+.sw i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+.best{font-size:14px;color:var(--mute);margin-top:12px}
+.lk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);background:none;border:1px dashed var(--accent);border-radius:99px;padding:3px 10px;cursor:pointer;min-height:32px}
+.lk svg,.vh svg{width:14px;height:14px;flex:none}
+.sum{list-style:none;margin:8px 0 0;padding:0}
+.sum li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;min-height:44px}
+.sum li:hover{background:var(--soft)}
+.sum small{color:var(--mute);margin-left:6px}
+.score{font-size:15px;margin:6px 0 0}
+.score b{font:300 32px Jost,sans-serif}
+.vaults h2.vt{font-size:clamp(26px,3vw,34px);font-weight:300;margin-bottom:6px}
+.vaults .lead{color:var(--mute);margin:0 0 16px;max-width:75ch}
+details.v{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+details.v>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px}
+details.v>summary::-webkit-details-marker{display:none}
+.vh{display:flex;align-items:center;gap:10px;font:400 21px Jost,sans-serif}
+.vs{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.vbody{padding:0 18px 18px}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.zc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left}
+.zc[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.zc h3{font-size:19px;display:flex;align-items:center;gap:8px}
+.zc p{margin:4px 0 6px;font-size:14px;color:var(--mute)}
+.zc .chips span{font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.egrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ecol{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px}
+.ecol h3{font-size:20px;margin-bottom:6px}
+.ecol ol{list-style:none;margin:0;padding:0}
+.ecol li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:6px;font-size:14px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.ecol li small{display:block;color:var(--mute);font-size:12px}
+.q-good b{color:var(--ideal)}.q-mixed b{color:var(--ok)}.q-bad b{color:var(--bad)}
+.ecol li.cur{background:var(--panel);border-radius:6px}
+.unl{display:flex;gap:8px;align-items:center}
+#modal{position:fixed;inset:0;background:rgba(6,9,18,.62);display:none;place-items:center;z-index:20;padding:16px}
+#modal.open{display:grid}
+.mbox{background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:26px;width:min(380px,100%);text-align:center}
+.mbox img{width:64px}
+.mbox h2{font:300 26px Jost,sans-serif;margin:10px 0 4px}
+.mbox p{color:var(--mute);font-size:14px;margin:0 0 14px}
+.mbox input{width:100%;font:16px Manrope,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.mbox .row{display:flex;gap:8px;margin-top:12px}.mbox .row .chip{flex:1}
+.mbox .go{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer .wrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+footer img{width:120px}
+.only-dark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .only-dark{display:block}:root:not([data-theme=light]) .only-light{display:none}}
+:root[data-theme=dark] .only-dark{display:block}:root[data-theme=dark] .only-light{display:none}
+@media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.egrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.egrid{grid-template-columns:minmax(0,1fr)}.stage{height:62vh}.hint,.wm{display:none}.nav{display:none}.word b{font-size:19px}.lock-up img{width:46px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.lb{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="brand band"><div class="wrap">
+ <div class="bar">
+  <div class="lock-up"><img src="assets/vara-mark-light.png" alt="VARA Vastu mark"><div class="word"><b>VARA</b><span>VASTU</span></div></div>
+  <div class="tools"><button class="fs" id="fsBtn" hidden>Full screen</button><div class="theme" role="group" aria-label="Theme"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+ </div>
+ <div class="hero">
+  <div><h1>3D Vastu Home <em>Explorer</em></h1>
+  <p>Ten concept homes laid on the 16-zone chakra from their centre. Hover or tap any room or the main door to see how it sits in its zone, and the colours and materials that suit it.</p></div>
+  <span class="cd">Concept design · VARA Vastu</span>
+ </div>
+</div></header>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+ <div class="prow"><button class="nav" id="pPrev" aria-label="Previous layout">‹</button><div class="picker" id="picker" role="group" aria-label="Choose a layout"></div><button class="nav" id="pNext" aria-label="Next layout">›</button></div>
+ <div class="ctrls">
+  <div class="grp" id="gFloor" hidden><span>Floor</span></div>
+  <div class="grp" id="gShow"><span>Show</span>
+   <button class="chip" data-k="chakra" aria-pressed="true">Zones on floor</button>
+   <button class="chip" data-k="padas" aria-pressed="true">32 entrances</button>
+   <button class="chip" data-k="tall" aria-pressed="false">Full-height walls</button></div>
+  <label class="grp" for="tilt"><span>True-north tilt</span><input type="range" id="tilt" min="-45" max="45" step="1" value="0"><output class="tilt" id="tiltV">0°</output></label>
+ </div>
+</div></section>
+
+<main class="band"><div class="wrap grid">
+ <div class="stage" id="stage">
+  <canvas id="gl" aria-label="3D model of the selected home"></canvas>
+  <div id="labels"></div>
+  <img class="wm only-light" src="assets/vara-mark-ink.png" alt=""><img class="wm only-dark" src="assets/vara-mark-light.png" alt="">
+  <div id="load">Loading 3D model…</div>
+  <svg class="compass" viewBox="-33 -33 66 66" aria-hidden="true"><rect x="-31" y="-31" width="62" height="62" rx="4" fill="var(--panel)" stroke="var(--gold)" stroke-width=".8"/><circle r="28" fill="none" stroke="var(--line)"/><g id="needle"><path d="M0-25 L6 0 L0 4 L-6 0Z" fill="#cda455"/><path d="M0 25 L6 0 L0 4 L-6 0Z" fill="var(--mute)"/><text y="-11" text-anchor="middle" font-size="9" font-weight="700" fill="#0b1020" font-family="Manrope">N</text></g></svg>
+  <div class="hint">Drag to orbit · scroll or pinch to zoom · tap a room to pin it</div>
+  <div class="views"><button class="chip" id="v3d">3D view</button><button class="chip" id="vtop">Top view</button></div>
+ </div>
+ <aside id="panel" aria-live="polite"></aside>
+</div></main>
+
+<section class="band vaults"><div class="wrap">
+ <h2 class="vt">VARA reference library</h2>
+ <p class="lead">Proprietary zone, element and entrance references. Locked by default and encrypted in this page; enter the consultant password to open them.</p>
+ <details class="v" id="v1"><summary><span class="vh"><span class="lki"></span>The 16 zones and what they govern</span><span class="vs"></span></summary><div class="vbody"></div></details>
+ <details class="v" id="v2"><summary><span class="vh"><span class="lki"></span>Five elements: shape, metal and materials</span><span class="vs"></span></summary><div class="vbody"></div></details>
+ <details class="v" id="v3"><summary><span class="vh"><span class="lki"></span>Effects of the 32 entrances</span><span class="vs"></span></summary><div class="vbody"></div></details>
+ <div class="unl" id="unl"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <img class="only-light" src="assets/vara-logo-ink.png" alt="VARA Vastu"><img class="only-dark" src="assets/vara-logo-light.png" alt="VARA Vastu">
+ <div>Concept design by VARA Vastu. Layouts are illustrative concept plans; zones are measured from the centre of each home in 22.5° sectors. Room suitability follows 16-zone practice. Use the tilt control to match a site’s true north before advising.</div>
+</div></footer>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form class="mbox" id="mform">
+ <img class="only-light" src="assets/vara-mark-ink.png" alt=""><img class="only-dark" src="assets/vara-mark-light.png" alt="">
+ <h2 id="mt">Consultant access</h2><p>Enter the password to open the VARA reference library.</p>
+ <input type="password" id="pw" autocomplete="current-password" placeholder="Password" aria-label="Password">
+ <div class="err" id="perr"></div>
+ <div class="row"><button type="button" class="chip" id="mcancel">Cancel</button><button type="submit" class="chip go">Unlock</button></div>
+</form></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script>
+{
+/*__PLANS__*/
+const VAULT=/*__VAULT__*/null;
+const $=s=>document.querySelector(s);
+const LOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+const OPEN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0"/></svg>';
+/* ---------- theme ---------- */
+const root=document.documentElement;let themePref='auto';
+try{themePref=localStorage.getItem('vara-theme')||'auto'}catch(e){}
+function setTheme(t){themePref=t;if(t==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',t);document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));try{localStorage.setItem('vara-theme',t)}catch(e){}}
+setTheme(themePref);
+document.querySelector('.theme').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.t)});
+const fsBtn=$('#fsBtn'),fsOK=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+if(fsOK){fsBtn.hidden=false;fsBtn.onclick=()=>{const d=document,on=d.fullscreenElement||d.webkitFullscreenElement;try{const r=on?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(root.requestFullscreen||root.webkitRequestFullscreen).call(root);if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+ const sync=()=>fsBtn.textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen';document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync)}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const isDark=()=>root.dataset.theme==='dark'||(root.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+
+/* ---------- knowledge (public part) ---------- */
+const EL={water:{n:'Water',c:'#2c3aa0',cols:[['Blue','#2c4fb5'],['Black','#1d1d1f']],sup:'space',kill:'earth'},
+ air:{n:'Air',c:'#6f9330',cols:[['Green','#4f8a2b'],['Sea green','#2e8b6e']],sup:'water',kill:'space'},
+ fire:{n:'Fire',c:'#dc2a2f',cols:[['Red','#d32f2f'],['Orange','#ef7d22'],['Pink','#e68aa4']],sup:'air',kill:'water'},
+ earth:{n:'Earth',c:'#c3972a',cols:[['Yellow','#e0b33a'],['Beige','#d8c49a']],sup:'fire',kill:'air'},
+ space:{n:'Space',c:'#7c6d66',cols:[['White','#f5f3ee'],['Grey','#9a948c'],['Off-white','#e9e2d3']],sup:'earth',kill:'fire'}};
+const ZONES=[['N','North','water'],['NNE','North North East','water'],['NE','North East','water'],['ENE','East North East','air'],['E','East','air'],['ESE','East South East','air'],['SE','South East','fire'],['SSE','South South East','fire'],['S','South','fire'],['SSW','South South West','earth'],['SW','South West','earth'],['WSW','West South West','space'],['W','West','space'],['WNW','West North West','space'],['NW','North West','space'],['NNW','North North West','water']].map(([k,n,el])=>({k,n,el}));
+const PSIDE={E:['Shikhi','Parjanya','Jayant','Indra','Surya','Satya','Bhrisha','Antariksh'],S:['Anil','Pusha','Vitatha','Grihakshat','Yama','Gandharva','Bhringraj','Mriga'],W:['Pitra','Dauvarik','Sugriva','Pushpadant','Varuna','Asura','Shosha','Papyakshma'],N:['Roga','Naga','Mukhya','Bhallat','Soma','Bhujag','Aditi','Diti']};
+const GOOD=['N3','N4','E3','E4','S2','S3','S4','W3','W4'],MIXED=['N5','N6','N7','N8','W5'];
+const PADAS=[];['E','S','W','N'].forEach(s=>PSIDE[s].forEach((d,i)=>{const k=s+(i+1);PADAS.push({k,s,i,d,q:GOOD.includes(k)?'good':MIXED.includes(k)?'mixed':'bad'})}));
+const QC={good:'#3f8f4f',mixed:'#d1a23a',bad:'#c4473f'},QN={good:'Auspicious',mixed:'Mixed',bad:'Inauspicious'};
+const RULES={master:[-1,-1,-2,-1,-1,-1,-2,0,1,0,2,1,1,-1,0,1],bed:[0,0,-2,-1,0,-1,-1,0,1,-1,1,2,2,-1,1,1],kitchen:[-2,-1,-2,-1,0,0,2,1,1,-1,-2,-1,0,-1,1,-1],toilet:[-2,-2,-2,-1,-1,2,-1,-1,-1,2,-2,-1,-1,2,-1,-1],living:[2,1,1,2,2,0,-1,0,0,-1,-1,0,1,0,1,0],dining:[0,0,-1,1,1,-1,0,0,0,-1,0,1,2,-1,1,0],pooja:[1,1,2,1,1,-2,-1,-1,-1,-2,-1,0,1,-2,0,0],study:[1,0,1,0,1,-1,0,0,0,-1,0,2,1,-1,0,0],utility:[-1,-1,-2,0,0,1,0,0,0,1,-1,0,0,2,1,0],foyer:[2,1,0,1,2,-1,0,0,0,-1,-2,0,1,-1,0,0],dress:[0,0,-1,0,0,0,0,0,1,1,2,1,1,0,1,0],balcony:[2,2,2,2,2,0,0,0,-1,-1,-2,-1,0,0,0,1],stairs:[-2,-2,-2,-1,-1,0,-1,1,2,1,2,1,2,1,1,0],gym:[-1,-1,-1,0,0,0,1,2,2,0,1,0,1,0,0,0],store:[-1,-1,-2,0,0,0,0,0,1,1,1,0,0,0,1,0]};
+const FN={master:'master bedroom',bed:'bedroom',kitchen:'kitchen',toilet:'toilet',living:'living space',dining:'dining area',pooja:'pooja room',study:'study',utility:'utility',foyer:'entrance foyer',dress:'dressing area',balcony:'balcony',passage:'passage',stairs:'staircase',gym:'gym',store:'store'};
+const TIP={master:'Bed head to the South (or West); heavy wardrobe on the South-West walls; no mirror facing the bed and minimal electronics.',
+ bed:'Bed head South or East; place the study desk so the occupant faces North or East; keep the room’s North-East corner light.',
+ kitchen:'Hob placed so the cook faces East; sink and hob kept apart, never facing each other; refrigerator toward the South-West or West.',
+ toilet:'Door kept shut and the lid down; strong exhaust and dry floors; mirror on the North or East wall.',
+ living:'Heavy sofas toward the South and West; keep North and North-East light and open; TV and electronics toward the South-East.',
+ dining:'Square or rectangular table; the family faces East or North while eating; avoid a beam over the table.',
+ pooja:'Pray facing East or North; idols raised off the floor; nothing stored above and no toilet wall behind.',
+ study:'Sit facing East or North; books on the South or West wall; keep the desk uncluttered.',
+ utility:'Keep it dry and ventilated; washing machine toward the West or North-West.',
+ foyer:'A bright, clean threshold; shoe rack away from the North-East; no mirror directly facing the main door.',
+ dress:'Tall, heavy wardrobes belong on the South and West walls.',
+ balcony:'Light planters and seating; heavier pots toward the South and West edges.',
+ passage:'Circulation space: keep it uncluttered and well lit.',
+ stairs:'Stairs should climb clockwise; never in the North-East or the centre of the home.',
+ gym:'Equipment toward the South and West; face East or North while exercising; keep a clear, ventilated floor.',
+ store:'Heavy storage suits South and West; keep it dry and tidy.'};
+const VER={ideal:['Ideal','var(--ideal)'],good:['Good','var(--good)'],ok:['Acceptable','var(--ok)'],fix:['Needs balancing','var(--fix)'],bad:['Avoid','var(--bad)'],open:['Keep open','var(--space)']};
+const FL={master:'wood',bed:'wood',study:'wood',dress:'wood',gym:'wood',kitchen:'tile',living:'tile',dining:'tile',foyer:'tile',passage:'tile',stairs:'tile',pooja:'marble',toilet:'mosaic',utility:'mosaic',store:'mosaic',balcony:'deck'};
+let P=null; // decrypted proprietary data
+
+/* ---------- plans ---------- */
+PLANS.forEach(p=>{const hx=p.W/2,hz=p.D/2;p.sqft=Math.round(p.W*p.D*10.764*p.floors.length);
+ p.floors.forEach(F=>F.rooms.forEach(r=>{r.r=r.r.map(q=>[q[0]-hx,q[1]-hx,q[2]-hz,q[3]-hz]);r.fx=(r.fx||[]).map(([t,x,y,a,o])=>[t,x-hx,y-hz,a,o])}));
+ const d=p.door;p.dr=d.side==='N'||d.side==='S'?{h:1,z:d.side==='N'?-hz:hz,a:d.a-hx,b:d.b-hx}:{h:0,x:d.side==='E'?hx:-hx,a:d.a-hz,b:d.b-hz};});
+const state={plan:PLANS[0],floor:0,chakra:true,padas:true,tall:false,off:0,hover:null,pin:null,focus:-1,lockFocus:-1};
+const deg=r=>r*180/Math.PI;
+const bearing=(x,z)=>((deg(Math.atan2(x,-z))-state.off)%360+720)%360;
+const zoneOf=b=>Math.floor(((b+11.25)%360)/22.5);
+const padaOf=b=>PADAS[Math.floor(((b-45)%360+360)%360/11.25)];
+const rooms=()=>state.plan.floors[state.floor].rooms;
+const roomAt=(x,z)=>rooms().find(r=>r.r.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]));
+const area=r=>r.r.reduce((s,q)=>s+(q[1]-q[0])*(q[3]-q[2]),0);
+const doorPt=()=>{const d=state.plan.dr;return d.h?[(d.a+d.b)/2,d.z]:[d.x,(d.a+d.b)/2]};
+const hasDoor=()=>state.floor===0;
+const doorPada=()=>padaOf(bearing(...doorPt()));
+function analyse(r){
+ const h=new Array(16).fill(0);let n=0;
+ r.r.forEach(q=>{for(let x=q[0]+.05;x<q[1];x+=.1)for(let z=q[2]+.05;z<q[3];z+=.1){h[zoneOf(bearing(x,z))]++;n++}});
+ const cov=h.map((v,i)=>({i,p:v/n})).filter(o=>o.p>.005).sort((a,b)=>b.p-a.p);
+ let v='open',s=0;if(RULES[r.f]){s=cov.reduce((t,o)=>t+o.p*RULES[r.f][o.i],0);v=s>=1.4?'ideal':s>=.6?'good':s>=-.2?'ok':s>=-1?'fix':'bad'}
+ return {cov,v,s,z:ZONES[cov[0].i],zi:cov[0].i,centre:r.r.some(q=>0>q[0]&&0<q[1]&&0>q[2]&&0<q[3])};
+}
+let A=new Map();const reanalyse=()=>{A=new Map();rooms().forEach(r=>A.set(r,analyse(r)))};
+
+/* ---------- panel ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sw=([n,c])=>`<span class="sw"><i style="background:${c}"></i>${n}</span>`;
+const pill=v=>`<span class="pill" style="background:${VER[v][1]}">${VER[v][0]}</span>`;
+const lockBtn=t=>`<button class="lk" data-unlock>${LOCK}${t||'Unlock with consultant password'}</button>`;
+const zstrip=()=>{const h=state.hover;if(!h||h.x==null)return `<div class="zs">Point at the floor to read its zone.</div>`;const i=zoneOf(bearing(h.x,h.z)),z=ZONES[i];return `<div class="zs"><span class="dot" style="background:${EL[z.el].c}"></span><span>Pointer in <b>${z.k}</b>${P?' · '+esc(P.z[i].t):''} <span style="color:var(--mute)">(${EL[z.el].n})</span></span></div>`};
+function roomHTML(r){
+ const a=A.get(r),z=a.z,e=EL[z.el],ar=area(r),pe=P&&P.e[z.el];
+ const cov=a.cov.slice(0,4).map(o=>`<span>${ZONES[o.i].k}</span><span class="bar"><i style="width:${(o.p*100).toFixed(0)}%;background:${EL[ZONES[o.i].el].c}"></i></span><span>${(o.p*100).toFixed(0)}%</span>`).join('');
+ const c2=a.cov[1];const sec=c2&&c2.p>=.25&&ZONES[c2.i].el!==z.el?`<p class="best">Also covers ${ZONES[c2.i].k} (${EL[ZONES[c2.i].el].n}): bring its colours in as accents on that side.</p>`:'';
+ const rl=RULES[r.f];const best=rl?`<p class="best">Best zones for a ${FN[r.f]}: <b>${rl.map((v,i)=>v===2?ZONES[i].k:'').filter(Boolean).join(', ')}</b>${rl.some(v=>v===1)?' · also good: '+rl.map((v,i)=>v===1?ZONES[i].k:'').filter(Boolean).join(', '):''}</p>`:'';
+ const tip=a.centre&&!rl?'This space holds the Brahmasthan, the centre of the home: keep it open, uncluttered and well lit, with no pillar, toilet or heavy storage.':TIP[r.f];
+ return `${zstrip()}<div class="rhead"><h2>${esc(r.n)}</h2>${pill(a.v)}</div>
+ <p class="meta">${ar.toFixed(1)} m² · ${Math.round(ar*10.764)} sq ft · mainly ${z.n} (${e.n})</p>
+ <div class="cov">${cov}</div><p class="note">${esc(tip)}</p>
+ <h3>${z.k} governs</h3>${P?`<p class="meta" style="margin:0 0 6px">${esc(P.z[a.zi].t)}</p><div class="chips">${P.z[a.zi].a.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:lockBtn('Unlock zone attributes')}
+ <h3>Interior guide</h3><dl class="g">
+ <dt>Element</dt><dd>${e.n}</dd><dt>Use colours</dt><dd>${e.cols.map(sw).join('')}</dd>
+ <dt>Support with</dt><dd>${EL[e.sup].cols.map(sw).join('')}<br><small style="color:var(--mute)">${EL[e.sup].n} feeds ${e.n}</small></dd>
+ <dt>Avoid</dt><dd>${EL[e.kill].cols.map(sw).join('')}<br><small style="color:var(--mute)">${EL[e.kill].n} weakens ${e.n}</small></dd>
+ <dt>Shape</dt><dd>${pe?esc(pe.shape)+' forms in décor, rugs and art':lockBtn('Locked')}</dd>
+ <dt>Metal strip</dt><dd>${pe?esc(pe.strip):lockBtn('Locked')}</dd>
+ ${r.f==='kitchen'?`<dt>Kitchen platform</dt><dd>${pe?'<b>'+esc(pe.plat)+'</b>':lockBtn('Locked')}</dd>`:''}</dl>${sec}${best}`;
+}
+function doorHTML(){
+ const p=doorPada(),z=ZONES[zoneOf(bearing(...doorPt()))];
+ return `${zstrip()}<div class="rhead"><h2>Main door · ${p.k}</h2><span class="pill" style="background:${QC[p.q]}">${QN[p.q]}</span></div>
+ <p class="meta">Entrance pada ${p.k} (${p.d}) in the ${z.n} zone</p>
+ ${P?`<p class="note">“${esc(P.p[p.s][p.i])}”</p>`:`<p class="note">The effect of this entrance is part of the VARA reference library.</p><p>${lockBtn('Unlock entrance effect')}</p>`}
+ <h3>Entrances worth choosing</h3><div class="chips">${GOOD.map(k=>`<span>${k}</span>`).join('')}</div>
+ <p class="best">Positions 3 and 4 on each side are the classic auspicious doors. Move the true-north tilt to see the same door slide into another pada.</p>`;
+}
+function sumHTML(){
+ const pl=state.plan,rs=rooms().filter(r=>RULES[r.f]),okN=rs.filter(r=>['ideal','good'].includes(A.get(r).v)).length;
+ const fl=pl.floors.length>1?` · ${pl.floors[state.floor].name}`:'';
+ const door=hasDoor()?(()=>{const p=doorPada();return `<li data-id="door"><span>Main door<small>${p.k}</small></span><span class="pill" style="background:${QC[p.q]}">${QN[p.q]}</span></li>`})():'';
+ return `${zstrip()}<h2>${pl.type} · ${pl.facing}-facing</h2><p class="meta">${pl.W} m × ${pl.D} m${pl.floors.length>1?' × 2 floors':''} · ≈ ${pl.sqft.toLocaleString('en-IN')} sq ft · ${pl.bal}${fl}</p>
+ <p class="score"><b>${okN}/${rs.length}</b> spaces in ideal or good zones${hasDoor()?` · main door <b style="font:700 15px Manrope;color:${QC[doorPada().q]}">${doorPada().k}</b>`:''}</p>
+ <ul class="sum">${rooms().map((r,i)=>`<li data-id="${i}"><span>${esc(r.n)}<small>${A.get(r).z.k}</small></span>${pill(A.get(r).v)}</li>`).join('')}${door}</ul>
+ <p class="best">Hover or tap the model, or pick a row above.</p>`;
+}
+const panel=$('#panel');
+function renderPanel(){
+ const h=state.hover,sel=h&&(h.door||h.room)?h:state.pin;
+ panel.innerHTML=!sel?sumHTML():sel.door?doorHTML():roomHTML(sel.room)+(state.pin&&state.pin===sel?'<p class="best"><button class="chip" id="unpin">Back to overview</button></p>':'');
+}
+panel.addEventListener('click',e=>{
+ if(e.target.closest('[data-unlock]')){openModal();return}
+ if(e.target.id==='unpin'){state.pin=null;highlight();renderPanel();return}
+ const li=e.target.closest('li[data-id]');if(!li)return;
+ state.pin=li.dataset.id==='door'?{door:1}:{room:rooms()[+li.dataset.id]};highlight();renderPanel();
+});
+
+/* ---------- layout picker ---------- */
+const picker=$('#picker');
+picker.innerHTML=PLANS.map((p,i)=>`<button class="pk" data-i="${i}" aria-pressed="false"><b>${p.type}</b><span>${p.facing}-facing · ${p.bal}</span><i>≈ ${p.sqft.toLocaleString('en-IN')} sq ft</i></button>`).join('');
+picker.addEventListener('click',e=>{const b=e.target.closest('.pk');if(b)choose(+b.dataset.i,true)});
+const step=d=>{const i=(PLANS.indexOf(state.plan)+d+PLANS.length)%PLANS.length;choose(i,true)};
+$('#pPrev').onclick=()=>step(-1);$('#pNext').onclick=()=>step(1);
+picker.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+const gFloor=$('#gFloor');
+gFloor.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.floor=+b.dataset.f;state.pin=state.hover=null;syncFloor();rebuild()});
+function syncFloor(){const p=state.plan;gFloor.hidden=p.floors.length<2;gFloor.innerHTML='<span>Floor</span>'+p.floors.map((f,i)=>`<button class="chip" data-f="${i}" aria-pressed="${i===state.floor}">${f.name}</button>`).join('')}
+let rebuild=()=>{reanalyse();renderPanel();renderEntr()};
+function choose(i,push){
+ state.plan=PLANS[i];state.floor=0;state.pin=state.hover=null;state.off=0;$('#tilt').value=0;$('#tiltV').textContent='0°';
+ picker.querySelectorAll('.pk').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
+ const card=picker.children[i];if(card)picker.scrollTo({left:card.offsetLeft-picker.offsetLeft-40,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ if(push&&location.hash!=='#'+state.plan.id)history.replaceState(null,'','#'+state.plan.id);
+ syncFloor();rebuild(true);
+}
+
+/* ---------- vault ---------- */
+const V=[$('#v1'),$('#v2'),$('#v3')];
+function renderVaults(){
+ V.forEach(d=>{d.querySelector('.lki').innerHTML=P?OPEN:LOCK;d.querySelector('.vs').innerHTML=P?'Open':LOCK+' Locked'});
+ $('#unl').innerHTML=P?`<button class="chip" id="relock">Lock the library again</button>`:`<button class="chip" data-unlock>Unlock the library</button>`;
+ if(!P){V.forEach(d=>{d.open=false;d.querySelector('.vbody').innerHTML=''});return}
+ V[0].querySelector('.vbody').innerHTML=`<p class="best" style="margin-top:0">Hover a card to light that zone on the model; click to keep it lit.</p><div class="zgrid">${ZONES.map((z,i)=>`<button class="zc" data-i="${i}" aria-pressed="${i===state.lockFocus}"><h3><span class="dot" style="background:${EL[z.el].c}"></span>${z.k} <small style="font:500 13px Manrope;color:var(--mute)">${z.n}</small></h3><p>${esc(P.z[i].t)} · ${EL[z.el].n}</p><div class="chips">${P.z[i].a.map(t=>`<span>${esc(t)}</span>`).join('')}</div></button>`).join('')}</div>`;
+ V[1].querySelector('.vbody').innerHTML=`<table class="stack"><thead><tr><th>Element</th><th>Zones</th><th>Colours</th><th>Support with</th><th>Avoid</th><th>Shape</th><th>Metal strip</th><th>Kitchen platform</th></tr></thead><tbody>${Object.entries(EL).map(([k,e])=>`<tr><td><span class="sw"><i style="background:${e.c}"></i><b>${e.n}</b></span></td><td>${ZONES.filter(z=>z.el===k).map(z=>z.k).join(', ')}</td><td>${e.cols.map(sw).join('')}</td><td>${EL[e.sup].n}</td><td>${EL[e.kill].n}</td><td>${esc(P.e[k].shape)}</td><td>${esc(P.e[k].strip)}</td><td>${esc(P.e[k].plat)}</td></tr>`).join('')}</tbody></table>`;
+ renderEntr();
+}
+function renderEntr(){if(!P)return;const cur=hasDoor()?doorPada().k:'';V[2].querySelector('.vbody').innerHTML=`<p class="best" style="margin-top:0">Each side holds eight positions counted clockwise from its corner. The highlighted row is the selected home’s main door.</p><div class="egrid">${['N','E','S','W'].map(s=>`<div class="ecol"><h3>${{N:'North',E:'East',S:'South',W:'West'}[s]}</h3><ol>${PADAS.filter(p=>p.s===s).map(p=>`<li class="q-${p.q}${p.k===cur?' cur':''}"><b>${p.k}</b><span>${esc(P.p[s][p.i])}<small>${p.d}${p.k===cur?' · this home’s door':''}</small></span></li>`).join('')}</ol></div>`).join('')}</div>`}
+V.forEach(d=>d.querySelector('summary').addEventListener('click',e=>{if(!P){e.preventDefault();openModal()}}));
+$('.vaults').addEventListener('click',e=>{
+ if(e.target.closest('[data-unlock]'))openModal();
+ if(e.target.id==='relock'){P=null;try{sessionStorage.removeItem('vara-k')}catch(x){}renderVaults();renderPanel()}
+ const b=e.target.closest('.zc');if(b){const i=+b.dataset.i;state.lockFocus=state.lockFocus===i?-1:i;state.focus=state.lockFocus;V[0].querySelectorAll('.zc').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.i===state.lockFocus));drawMat();$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
+});
+V[0].addEventListener('mouseover',e=>{const b=e.target.closest('.zc');if(b&&state.focus!==+b.dataset.i){state.focus=+b.dataset.i;drawMat()}});
+V[0].addEventListener('mouseleave',()=>{state.focus=state.lockFocus;drawMat()});
+const modal=$('#modal'),pw=$('#pw'),perr=$('#perr');let lastFocus=null;
+function openModal(){lastFocus=document.activeElement;perr.textContent='';pw.value='';modal.classList.add('open');setTimeout(()=>pw.focus(),30)}
+function closeModal(){modal.classList.remove('open');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('#mcancel').onclick=closeModal;modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pass){
+ const enc=new TextEncoder(),base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(VAULT.s),iterations:VAULT.i,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(VAULT.iv)},key,b64(VAULT.ct))));
+}
+$('#mform').addEventListener('submit',async e=>{
+ e.preventDefault();if(!window.crypto||!crypto.subtle){perr.textContent='This browser cannot decrypt the library.';return}
+ perr.textContent='Checking…';
+ try{P=await decrypt(pw.value);try{sessionStorage.setItem('vara-k',pw.value)}catch(x){}closeModal();renderVaults();renderPanel();V[0].open=true}
+ catch(x){P=null;perr.textContent='That password is not correct.'}
+});
+(async()=>{let k=null;try{k=sessionStorage.getItem('vara-k')}catch(e){}if(k&&window.crypto&&crypto.subtle){try{P=await decrypt(k);renderVaults();renderPanel()}catch(e){}}})();
+renderVaults();
+
+/* ---------- 3D ---------- */
+let drawMat=()=>{},highlight=()=>{};
+const startIdx=Math.max(0,PLANS.findIndex(p=>'#'+p.id===location.hash));
+if(!window.THREE||!THREE.OrbitControls){$('#load').textContent='The 3D engine could not load. Check the connection and reload; the room list on the right still works.';choose(startIdx,false);}
+else{
+THREE.ColorManagement.legacyMode=false;
+const stage=$('#stage'),cvs=$('#gl');
+const renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.1,300);
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture}
+const controls=new THREE.OrbitControls(camera,cvs);controls.enableDamping=true;controls.maxPolarAngle=1.36;controls.minDistance=5;controls.maxDistance=60;
+const hemi=new THREE.HemisphereLight(0xfff8ee,0x8d8574,.35);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dc,1.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;sun.shadow.radius=4;scene.add(sun,sun.target);
+// materials & geometry caches
+const MC={};const mat=(c,r=.8,m=0,o)=>{const k=c+r+m+(o?JSON.stringify(o):'');return MC[k]||(MC[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o||{})))};
+const GC={};const rbox=(w,h,d)=>{const k=[w,h,d].map(v=>v.toFixed(3)).join();if(GC[k])return GC[k];const r=Math.min(.035,Math.min(w,h,d)/3);return GC[k]=THREE.RoundedBoxGeometry&&r>.004?new THREE.RoundedBoxGeometry(w,h,d,2,r):new THREE.BoxGeometry(w,h,d)};
+function box(g,w,h,d,c,x,y,z,r,m){const ms=new THREE.Mesh(rbox(w,h,d),typeof c==='string'?mat(c,r??.8,m||0):c);ms.position.set(x,y+h/2,z);ms.castShadow=ms.receiveShadow=true;g.add(ms);return ms}
+function cyl(g,r1,r2,h,c,x,y,z,ro){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,28),mat(c,ro??.8));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;g.add(m);return m}
+function sph(g,r,c,x,y,z,sx){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mat(c,.9));m.position.set(x,y,z);if(sx)m.scale.set(1,sx,1);m.castShadow=true;g.add(m);return m}
+// floor textures
+function canvasTex(draw,px=512){const c=document.createElement('canvas');c.width=c.height=px;draw(c.getContext('2d'),px);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const TEX={
+ wood:{s:2.4,t:canvasTex((g,n)=>{const rows=8,h=n/rows;for(let i=0;i<rows;i++){let x=-rnd()*n*.5;while(x<n){const w=n*(.35+rnd()*.4),l=168+rnd()*30;g.fillStyle=`hsl(32,${32+rnd()*10}%,${l/255*72}%)`;g.fillRect(x,i*h,w,h);g.strokeStyle='rgba(70,45,20,.10)';for(let k=0;k<6;k++){g.beginPath();g.moveTo(x,i*h+rnd()*h);g.bezierCurveTo(x+w*.3,i*h+rnd()*h,x+w*.6,i*h+rnd()*h,x+w,i*h+rnd()*h);g.stroke()}g.fillStyle='rgba(60,38,18,.35)';g.fillRect(x,i*h,1.5,h);x+=w}g.fillRect(0,i*h,n,1.5)}})},
+ tile:{s:1.2,t:canvasTex((g,n)=>{g.fillStyle='#ece6da';g.fillRect(0,0,n,n);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=`hsl(40,${18+rnd()*6}%,${88+rnd()*4}%)`;g.fillRect(i*n/2+1,j*n/2+1,n/2-2,n/2-2)}g.strokeStyle='rgba(150,135,110,.18)';g.lineWidth=1.2;for(let k=0;k<9;k++){g.beginPath();let x=rnd()*n,y=rnd()*n;g.moveTo(x,y);for(let s=0;s<5;s++){x+=(rnd()-.3)*70;y+=(rnd()-.5)*50;g.lineTo(x,y)}g.stroke()}g.strokeStyle='rgba(120,110,95,.45)';g.lineWidth=2;g.strokeRect(0,0,n,n);g.beginPath();g.moveTo(n/2,0);g.lineTo(n/2,n);g.moveTo(0,n/2);g.lineTo(n,n/2);g.stroke()})},
+ marble:{s:1.6,t:canvasTex((g,n)=>{g.fillStyle='#f7f3ea';g.fillRect(0,0,n,n);g.strokeStyle='rgba(170,150,120,.25)';for(let k=0;k<14;k++){g.lineWidth=.6+rnd()*1.6;g.beginPath();let x=rnd()*n,y=0;g.moveTo(x,y);while(y<n){x+=(rnd()-.5)*40;y+=20+rnd()*30;g.lineTo(x,y)}g.stroke()}g.strokeStyle='rgba(205,164,85,.55)';g.lineWidth=5;g.strokeRect(10,10,n-20,n-20)})},
+ mosaic:{s:.9,t:canvasTex((g,n)=>{g.fillStyle='#c9cfd2';g.fillRect(0,0,n,n);const k=12,s=n/k;for(let i=0;i<k;i++)for(let j=0;j<k;j++){g.fillStyle=`hsl(200,${8+rnd()*8}%,${80+rnd()*8}%)`;g.fillRect(i*s+1.5,j*s+1.5,s-3,s-3)}})},
+ deck:{s:1.6,t:canvasTex((g,n)=>{const k=8,h=n/k;for(let i=0;i<k;i++){g.fillStyle=`hsl(26,${30+rnd()*10}%,${38+rnd()*8}%)`;g.fillRect(0,i*h,n,h-4);g.fillStyle='rgba(30,18,8,.6)';g.fillRect(0,i*h+h-4,n,4)}})}};
+// furniture library: +z is the wall side
+const W1='#f3efe7',WD='#8a6646',WL='#b8946c',FAB='#6c7a8c',FAB2='#c9b48f',GOLDC='#c9a04e',DK='#1a1d22';
+const FURN={
+ bed:(g,o)=>{const w=o.w||1.8;box(g,w,.3,2,WL,0,.06,0,.6);box(g,w-.06,.2,1.92,'#f6f3ee',0,.36,-.02,.95);box(g,w+.1,1.0,.1,WD,0,.06,.98,.6);box(g,w*.36,.13,.36,'#ffffff',-w*.22,.55,.68,.95);box(g,w*.36,.13,.36,'#ffffff',w*.22,.55,.68,.95);box(g,w-.02,.04,.8,o.t||'#3d4a66',0,.56,-.5,.95)},
+ side:g=>{box(g,.45,.5,.4,WD,0,.06,0,.6);cyl(g,.1,.12,.28,'#e8dcc4',0,.56,0)},
+ ward:(g,o)=>{const w=o.w||1.6;box(g,w,2.05,.6,'#c7b49a',0,.06,0,.6);for(let k=1;k<Math.round(w/.55);k++)box(g,.01,1.9,.01,'#7a6650',-w/2+k*w/Math.round(w/.55),.12,-.3,.6)},
+ wc:g=>{box(g,.38,.4,.52,'#fbfbfb',0,.06,-.06,.2);box(g,.38,.52,.16,'#fbfbfb',0,.06,.2,.2)},
+ basin:g=>{box(g,.7,.78,.46,WD,0,.06,0,.6);box(g,.56,.06,.38,'#ffffff',0,.84,0,.15);box(g,.6,.7,.03,'#bcd4de',0,1.1,.22,.05,.6)},
+ shower:g=>{box(g,.9,.04,.9,'#e8eef0',0,.06,0,.3);box(g,.9,1.9,.02,'#bcd4de',0,.1,-.45,.05,.2)},
+ washer:g=>{box(g,.6,.85,.6,'#eef1f3',0,.06,0,.4);cyl(g,.18,.18,.02,'#2a3038',0,.45,-.3,.2).rotation.x=Math.PI/2},
+ desk:g=>{box(g,1.2,.05,.6,WD,0,.72,0,.6);box(g,.05,.72,.55,WD,-.57,.06,0,.6);box(g,.05,.72,.55,WD,.57,.06,0,.6);box(g,.46,.46,.46,FAB,0,.06,-.62,.95);box(g,.46,.46,.06,FAB,0,.5,-.83,.95);box(g,.5,.32,.03,DK,0,.78,.18,.3)},
+ dining:(g,o)=>{const s=o.s||6,L=s>4?1.8:1.2;box(g,L,.05,.95,WD,0,.72,0,.5);box(g,.12,.66,.12,WD,-L/2+.2,.06,0,.6);box(g,.12,.66,.12,WD,L/2-.2,.06,0,.6);const xs=s>4?[-.6,0,.6]:[-.3,.3];xs.forEach(x=>{[-1,1].forEach(sd=>{box(g,.44,.46,.44,FAB2,x,.06,sd*.78,.9);box(g,.44,.45,.06,FAB2,x,.52,sd*.98,.9)})});cyl(g,.12,.08,.2,GOLDC,0,.77,0,.4)},
+ rug:(g,o)=>{const m=cyl(g,o.r||1.5,o.r||1.5,.012,'#b9a5c4',0,.06,0,1);m.castShadow=false},
+ sofa:g=>{box(g,2.4,.42,.95,FAB,0,.06,0,.95);box(g,2.4,.5,.22,FAB,0,.46,.36,.95);box(g,.22,.32,.95,FAB,-1.09,.46,0,.95);box(g,.22,.32,.95,FAB,1.09,.46,0,.95);[-.6,.6].forEach(x=>box(g,.5,.4,.12,'#d9c4a0',x,.5,.22,.95))},
+ arm:g=>{box(g,.85,.42,.8,FAB2,0,.06,0,.95);box(g,.85,.42,.18,FAB2,0,.46,.31,.95)},
+ ctable:g=>{cyl(g,.45,.45,.05,'#efe7d6',0,.4,0,.3);cyl(g,.05,.05,.35,GOLDC,0,.06,0,.3)},
+ tv:g=>{box(g,2.0,.45,.42,WD,0,.06,0,.6);box(g,1.55,.88,.05,DK,0,.78,.14,.25)},
+ plant:g=>{cyl(g,.2,.15,.42,'#b4693c',0,.06,0,.7);sph(g,.36,'#4c8a3c',0,.82,0,1.25);sph(g,.24,'#5c9c48',.12,1.12,.05)},
+ mandir:g=>{box(g,1.0,.8,.55,'#efe0bf',0,.06,0,.5);box(g,.95,1.0,.08,'#efe0bf',0,.86,.22,.5);box(g,.8,.38,.55,GOLDC,0,1.86,0,.3,.7);cyl(g,.05,.05,.1,'#ffb347',0,.86,-.1,.4)},
+ mat:g=>{box(g,.7,.02,.95,'#a93b35',0,.06,0,1)},
+ shoe:g=>{box(g,1.1,.9,.35,WD,0,.06,0,.6);box(g,.7,.9,.03,'#dfe8ec',0,1.2,.14,.05,.5)},
+ shelf:(g,o)=>{const w=o.w||1.4;box(g,w,1.9,.35,WD,0,.06,0,.6);[.5,.95,1.4].forEach(y=>box(g,w-.1,.24,.22,['#8b3a3a','#2f4f6f','#c9a04e'][Math.floor(y*3)%3],0,y,-.03,.9))},
+ counter:(g,o)=>{const w=o.w||2;box(g,w,.86,.6,'#4a5468',0,.06,0,.5);box(g,w,.04,.64,o.top||'#3f6b4f',0,.92,-.02,.25)},
+ hob:g=>{box(g,.6,.03,.5,'#111111',0,.96,0,.2);box(g,.7,.45,.5,'#c8ccd0',0,1.75,0,.3,.6)},
+ sink:g=>{box(g,.7,.03,.45,'#c3cbd1',0,.96,0,.2,.7)},
+ fridge:g=>{box(g,.72,1.85,.7,'#d9dde0',0,.06,0,.3,.5)},
+ bchair:g=>{box(g,.5,.42,.5,WL,0,.06,0,.7);box(g,.5,.45,.06,WL,0,.48,.22,.7)},
+ btable:g=>{cyl(g,.3,.3,.04,WL,0,.6,0,.6);cyl(g,.04,.04,.55,DK,0,.06,0,.4)},
+ bench:g=>{box(g,1.0,.45,.4,WL,0,.06,0,.7)},
+ weights:g=>{box(g,1.8,.04,1.0,'#2f3640',0,.06,0,.9);box(g,.5,.5,1.3,DK,-.4,.06,0,.5);cyl(g,.2,.2,.04,'#2f3640',.5,.06,-.2,.6)},
+ stairs:(g,o)=>{const L=o.L,Wd=o.Wd,n=14,rise=2.9/n;for(let k=0;k<n;k++)box(g,Wd,rise*(k+1),L/n,'#e9e2d3',0,.06,-L/2+L/n*(k+.5),.6);box(g,.04,1.0,L,'#bcd4de',Wd/2+.02,.06+1.45,0,.05,.3)},
+ void:(g,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(o.Wd,.02,o.L),mat('#11151d',1));m.position.y=.07;g.add(m);box(g,.04,1.0,o.L,'#bcd4de',o.Wd/2+.02,.06,0,.05,.3);box(g,o.Wd,1.0,.04,'#bcd4de',0,.06,-o.L/2,.05,.3)}};
+const GLASS=new THREE.MeshPhysicalMaterial({color:'#bcd8e4',roughness:.05,metalness:0,transparent:true,opacity:.28,depthWrite:false});
+for(const k of ['basin','shower','shoe','stairs','void'])void 0;
+// auto-furnish by function from the room's largest rect
+function autoFurn(r){const q=r.r.slice().sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])-(a[1]-a[0])*(a[3]-a[2]))[0],[x0,x1,z0,z1]=q,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,L=[];
+ const f=r.f;
+ if(f==='master'||f==='bed'){const bw=f==='master'?1.8:1.4;if(d>=2.6){let bx=cx;if(w>=3.2)bx=Math.max(cx,x0+.7+bw/2+.35);L.push(['bed',bx,z1-1.02,0,{w:bw,t:f==='master'?'#7c5c3a':'#3d4a66'}],['side',bx-bw/2-.3,z1-.24,0],['side',bx+bw/2+.3,z1-.24,0]);if(w>=3.2&&d>=3.2)L.push(['ward',x0+.31,z0+.25+Math.min(1.8,d-2.6)/2,-90,{w:Math.min(1.8,d-2.6)}]);if(f==='bed'&&w>=3.2&&d>=3.0)L.push(['desk',x1-.75,z0+.32,180])}else L.push(['bed',x0+1.02,cz,-90,{w:Math.min(bw,d-.3)}])}
+ else if(f==='kitchen'){L.push(['counter',cx,z1-.31,0,{w:w-.02}]);const el=d-1.55;if(el>.8){L.push(['counter',x1-.31,z1-.62-el/2,90,{w:el}],['hob',x1-.31,z1-.62-el/2,90])}else L.push(['hob',x1-.7,z1-.31,0]);L.push(['sink',x0+.9,z1-.31,0]);if(d>2.2)L.push(['fridge',x0+.38,z0+.42,-90])}
+ else if(f==='toilet'){L.push(['wc',x0+.33,z1-.5,-90],['basin',x1-.45,z0+.25,180]);if(w>1.5&&d>1.7)L.push(['shower',x1-.48,z1-.48,0])}
+ else if(f==='living'){const big=w>4&&d>3.4;if(big){L.push(['rug',cx,cz,0,{r:Math.min(1.5,d/2-.3)}],['sofa',cx-1.55,cz,-90],['ctable',cx,cz,0],['tv',cx+1.75,cz,90],['arm',cx,cz-1.4,180]);L.push(['plant',x1-.45,z0+.45,0],['plant',x0+.45,z0+.45,0])}else{L.push(['sofa',cx,z1-.55,0],['ctable',cx,cz-.1,0]);L.push(['plant',x1-.4,z0+.4,0])}}
+ else if(f==='dining')L.push(['dining',cx,cz,w>=d?0:90,{s:w*d>8?6:4}]);
+ else if(f==='pooja')L.push(['mandir',x1-.32,cz,90],['mat',x1-1.05,cz,0]);
+ else if(f==='study')L.push(['desk',x1-.33,cz,90],['shelf',cx,z1-.2,0,{w:Math.min(1.5,w-.4)}]);
+ else if(f==='foyer')L.push(['bench',cx,z1-.25,0],['plant',x0+.4,z1-.4,0]);
+ else if(f==='utility')L.push(['washer',x0+.38,z0+.38,180]);
+ else if(f==='dress'){L.push(['ward',x1-.31,cz,90,{w:Math.min(1.6,d-.3)}])}
+ else if(f==='balcony'){const lg=w>=d;L.push(['plant',x0+.4,z0+.4,0],['plant',x1-.4,z1-.4,0],['bchair',cx-(lg?.5:0),cz-(lg?0:.5),lg?180:90],['bchair',cx+(lg?.5:0),cz+(lg?0:.5),lg?180:90],['btable',cx,cz,0])}
+ else if(f==='gym')L.push(['weights',cx-.4,cz,0],['shelf',x1-.2,cz,90,{w:1.2}]);
+ else if(f==='store')L.push(['shelf',cx,z1-.2,0,{w:Math.min(1.5,w-.2)}]);
+ else if(f==='stairs'){const lz=d>=w;L.push([state.floor===0?'stairs':'void',x0+.6,cz,0,{L:d-.6,Wd:1.0}])}
+ return L.concat(r.fx||[]);
+}
+const world=new THREE.Group();scene.add(world);
+let floors=[],wallG,doorMeshes=[],matMesh,matCtx,matTex,B,S,base,labels=$('#labels'),lbs=[],fit=16,ctr=[0,0];
+function build(){
+ world.clear();floors=[];doorMeshes=[];
+ const rs=rooms(),pl=state.plan,bx=[Infinity,-Infinity,Infinity,-Infinity];
+ pl.floors.forEach(F=>F.rooms.forEach(r=>r.r.forEach(q=>{bx[0]=Math.min(bx[0],q[0]);bx[1]=Math.max(bx[1],q[1]);bx[2]=Math.min(bx[2],q[2]);bx[3]=Math.max(bx[3],q[3])})));
+ const M=1.95;B={x0:bx[0]-M,x1:bx[1]+M,z0:bx[2]-M,z1:bx[3]+M,u:bx};fit=Math.max(B.x1-B.x0,B.z1-B.z0);ctr=[(B.x0+B.x1)/2,(B.z0+B.z1)/2];
+ base=box(world,B.x1-B.x0+.4,.1,B.z1-B.z0+.4,new THREE.MeshStandardMaterial({color:isDark()?'#1a2338':'#e6dfd0',roughness:.95}),(B.x0+B.x1)/2,-.1,(B.z0+B.z1)/2);base.castShadow=false;
+ const ext=Math.max(B.x1-B.x0,B.z1-B.z0);Object.assign(sun.shadow.camera,{left:-ext*.62,right:ext*.62,top:ext*.62,bottom:-ext*.62,near:1,far:ext*4});sun.shadow.camera.updateProjectionMatrix();sun.position.set(ext*.45,ext*1.2,ext*.7);
+ rs.forEach(r=>{r.mats=[];const T=TEX[FL[r.f]||'tile'];r.r.forEach(q=>{const t=T.t.clone();t.needsUpdate=true;t.repeat.set((q[1]-q[0])/T.s,(q[3]-q[2])/T.s);const m=new THREE.MeshStandardMaterial({map:t,roughness:FL[r.f]==='wood'?.55:.35,metalness:0,envMapIntensity:.6});r.mats.push(m);const ms=new THREE.Mesh(new THREE.BoxGeometry(q[1]-q[0],.06,q[3]-q[2]),m);ms.position.set((q[0]+q[1])/2,.03,(q[2]+q[3])/2);ms.receiveShadow=true;world.add(ms);floors.push(ms)})});
+ wallG=new THREE.Group();world.add(wallG);buildWalls();
+ if(hasDoor()){const d=pl.dr,dw=d.b-d.a,dg=new THREE.Group();
+  if(d.h){dg.position.set(d.a,0,d.z);dg.rotation.y=d.z<0?Math.PI/2+1.0:-Math.PI/2-1.0}else{dg.position.set(d.x,0,d.a);dg.rotation.y=d.x>0?-1.0:1.0}
+  const leaf=box(dg,.07,2.15,dw,'#6b3f1c',0,.06,dw/2,.45);leaf.userData.door=1;box(dg,.09,.05,.05,GOLDC,-.05,1.1,dw-.12,.3,.8).userData.door=1;world.add(dg);
+  const th=d.h?box(world,dw,.08,.24,mat(GOLDC,.3,.8),(d.a+d.b)/2,0,d.z):box(world,.24,.08,dw,mat(GOLDC,.3,.8),d.x,0,(d.a+d.b)/2);th.userData.door=1;doorMeshes=[leaf,th]}
+ rs.forEach(r=>autoFurn(r).forEach(([t,x,z,a,o])=>{const g=new THREE.Group();FURN[t](g,o||{});g.position.set(x,0,z);g.rotation.y=a*Math.PI/180;world.add(g)}));
+ S=Math.min(110,2048/Math.max(B.x1-B.x0,B.z1-B.z0));
+ const cv=document.createElement('canvas');cv.width=Math.round((B.x1-B.x0)*S);cv.height=Math.round((B.z1-B.z0)*S);matCtx=cv.getContext('2d');
+ matTex=new THREE.CanvasTexture(cv);matTex.encoding=THREE.sRGBEncoding;matTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ matMesh=new THREE.Mesh(new THREE.PlaneGeometry(B.x1-B.x0,B.z1-B.z0),new THREE.MeshBasicMaterial({map:matTex,transparent:true,depthWrite:false,toneMapped:false}));
+ matMesh.rotation.x=-Math.PI/2;matMesh.position.set((B.x0+B.x1)/2,.063,(B.z0+B.z1)/2);matMesh.renderOrder=2;world.add(matMesh);
+ drawMat();buildLabels();highlight();
+}
+function buildWalls(){
+ wallG.clear();const rs=rooms(),H=state.tall?2.8:1.1,T=.12,done=new Set(),isPub=r=>r.g==='pub'||r.f==='dress',pl=state.plan;
+ const WALL=mat('#f5f1ea',.85),CAP=mat('#1b2440',.6);
+ const seg=(x0,z0,x1,z1,y0,y1,glass)=>{const L=Math.hypot(x1-x0,z1-z0);if(L<.04||y1-y0<.01)return;const hz=Math.abs(x0-x1)<1e-6;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(hz?T:L+T,y1-y0,hz?L+T:T),glass?GLASS:WALL);m.position.set((x0+x1)/2,y0+(y1-y0)/2,(z0+z1)/2);if(!glass){m.castShadow=m.receiveShadow=true}wallG.add(m);
+  if(!glass&&y1===H){const c=new THREE.Mesh(new THREE.BoxGeometry(hz?T+.005:L+T+.005,.025,hz?L+T+.005:T+.005),CAP);c.position.set((x0+x1)/2,H+.012,(z0+z1)/2);wallG.add(c)}};
+ const piece=(x0,z0,x1,z1,type)=>{const L=Math.hypot(x1-x0,z1-z0);if(L<.04)return;
+  if(type==='glass')return seg(x0,z0,x1,z1,.06,H,true);
+  if(type==='par'){seg(x0,z0,x1,z1,0,.45);seg(x0,z0,x1,z1,.45,1.05,true);return}
+  if(type==='ext'&&state.tall&&L>=1.8){const ww=Math.min(1.6,L-.8),a=(L-ww)/2,dx=(x1-x0)/L,dz=(z1-z0)/L,p=t=>[x0+dx*t,z0+dz*t];
+   seg(x0,z0,...p(a),0,H);seg(...p(L-a),x1,z1,0,H);seg(...p(a),...p(L-a),0,.9);seg(...p(a),...p(L-a),2.15,H);seg(...p(a),...p(L-a),.9,2.15,true);return}
+  seg(x0,z0,x1,z1,0,H)};
+ const run=(x0,z0,x1,z1,type,a,b)=>{
+  const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L,gaps=[],d=pl.dr,horiz=Math.abs(z0-z1)<1e-6;
+  if(type==='ext'&&hasDoor()&&(d.h?horiz&&Math.abs(z0-d.z)<1e-6:!horiz&&Math.abs(x0-d.x)<1e-6)){const s=d.h?x0:z0;gaps.push([d.a-s,d.b-s])}
+  if(type==='int'&&(isPub(a)||isPub(b))&&L>=.7){const pr=!isPub(a)?a:!isPub(b)?b:(a.g!=='pub'?a:b),key=pr.g||pr.n;if(!done.has(key)){done.add(key);const w=Math.min(.9,L-.2),e=Math.max(w+.15,Math.min(L-.1,L*.5+w/2));gaps.push([e-w,e])}}
+  let s=0;gaps.filter(g=>g[1]>0&&g[0]<L).sort((p,q)=>p[0]-q[0]).forEach(([g0,g1])=>{piece(x0+dx*s,z0+dz*s,x0+dx*Math.max(g0,0),z0+dz*Math.max(g0,0),type);s=Math.min(g1,L)});piece(x0+dx*s,z0+dz*s,x1,z1,type)};
+ rs.forEach((rm,i)=>rm.r.forEach(q=>{
+  [[q[0],q[2],q[1],q[2],0,-1],[q[0],q[3],q[1],q[3],0,1],[q[0],q[2],q[0],q[3],-1,0],[q[1],q[2],q[1],q[3],1,0]].forEach(([x0,z0,x1,z1,nx,nz])=>{
+   const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/.1));let cur=null;
+   const flush=()=>{if(cur&&cur.type)run(cur.x0,cur.z0,cur.x1,cur.z1,cur.type,rm,cur.o);cur=null};
+   for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,mx=x0+(x1-x0)*(t0+t1)/2,mz=z0+(z1-z0)*(t0+t1)/2,o=roomAt(mx+nx*.05,mz+nz*.05);
+    let type=null;if(o!==rm){if(!o)type=rm.f==='balcony'?'par':'ext';else if(rs.indexOf(o)>i&&!(o.g&&o.g===rm.g))type=(o.f==='balcony'||rm.f==='balcony')?'glass':'int'}
+    const sx=x0+(x1-x0)*t0,sz=z0+(z1-z0)*t0,ex=x0+(x1-x0)*t1,ez=z0+(z1-z0)*t1;
+    if(cur&&cur.type===type&&cur.o===o){cur.x1=ex;cur.z1=ez}else{flush();cur={type,o,x0:sx,z0:sz,x1:ex,z1:ez}}}
+   flush()})}));
+}
+drawMat=function(){
+ if(!matCtx)return;const g=matCtx,u=B.u,px=(x,z)=>[(x-B.x0)*S,(z-B.z0)*S],[pcx,pcz]=px(0,0),R=6000;
+ g.clearRect(0,0,g.canvas.width,g.canvas.height);
+ const ang=b=>(b+state.off-90)*Math.PI/180,wedge=(b0,b1)=>{g.beginPath();g.moveTo(pcx,pcz);g.arc(pcx,pcz,R,ang(b0),ang(b1));g.closePath()};
+ const rect=(m,dir)=>{const[a,b]=px(u[0]-m,u[2]-m),[c,d]=px(u[1]+m,u[3]+m);if(dir){g.moveTo(a,b);g.lineTo(c,b);g.lineTo(c,d);g.lineTo(a,d)}else{g.moveTo(a,b);g.lineTo(a,d);g.lineTo(c,d);g.lineTo(c,b)}g.closePath()};
+ const onRect=(m,b)=>{const p=(b+state.off)*Math.PI/180,dx=Math.sin(p),dz=-Math.cos(p);let t=1e9;if(dx>1e-6)t=Math.min(t,(u[1]+m)/dx);if(dx<-1e-6)t=Math.min(t,(u[0]-m)/dx);if(dz>1e-6)t=Math.min(t,(u[3]+m)/dz);if(dz<-1e-6)t=Math.min(t,(u[2]-m)/dz);return px(dx*t,dz*t)};
+ const F=state.focus;
+ if(state.chakra){g.save();g.beginPath();rooms().forEach(r=>r.r.forEach(q=>{const[a,b]=px(q[0],q[2]);g.rect(a,b,(q[1]-q[0])*S,(q[3]-q[2])*S)}));g.clip();
+  ZONES.forEach((z,i)=>{wedge(i*22.5-11.25,i*22.5+11.25);g.fillStyle=EL[z.el].c;g.globalAlpha=F<0?.38:F===i?.72:.08;g.fill()});
+  g.globalAlpha=.85;g.strokeStyle='#ffffff';g.lineWidth=2;ZONES.forEach((z,i)=>{const b=i*22.5-11.25;g.beginPath();g.moveTo(pcx,pcz);g.lineTo(pcx+Math.cos(ang(b))*R,pcz+Math.sin(ang(b))*R);g.stroke()});g.restore()}
+ g.save();g.beginPath();rect(.95,1);rect(.15,0);g.clip('evenodd');
+ ZONES.forEach((z,i)=>{wedge(i*22.5-11.25,i*22.5+11.25);g.fillStyle=EL[z.el].c;g.globalAlpha=F<0||F===i?.92:.3;g.fill();g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2;g.stroke()});g.restore();
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=`700 ${Math.round(.34*S)}px Manrope, sans-serif`;ZONES.forEach((z,i)=>{const[x,y]=onRect(.55,i*22.5);g.fillText(z.k,x,y)});
+ if(state.padas){const dp=hasDoor()?doorPada():null;g.save();g.beginPath();rect(1.85,1);rect(1.0,0);g.clip('evenodd');
+  PADAS.forEach((p,i)=>{const b0=45+i*11.25;wedge(b0,b0+11.25);g.fillStyle=QC[p.q];g.globalAlpha=p===dp?1:.5;g.fill();g.globalAlpha=1;g.strokeStyle=p===dp?'#cda455':'#fff';g.lineWidth=p===dp?6:1.5;g.stroke()});g.restore();
+  g.font=`700 ${Math.round(.25*S)}px Manrope, sans-serif`;g.fillStyle='#fff';PADAS.forEach((p,i)=>{const[x,y]=onRect(1.42,45+i*11.25+5.625);g.fillText(p.k,x,y)})}
+ // Brahmasthan: the VARA square-in-circle
+ g.globalAlpha=1;const r0=.34*S;g.fillStyle='rgba(11,16,32,.85)';g.fillRect(pcx-r0,pcz-r0,2*r0,2*r0);g.strokeStyle='#cda455';g.lineWidth=2;g.strokeRect(pcx-r0,pcz-r0,2*r0,2*r0);g.beginPath();g.arc(pcx,pcz,r0*.95,0,7);g.stroke();
+ g.beginPath();g.moveTo(pcx,pcz-r0*.7);g.lineTo(pcx+r0*.55,pcz+r0*.1);g.lineTo(pcx,pcz+r0*.7);g.lineTo(pcx-r0*.55,pcz+r0*.1);g.closePath();g.lineWidth=3;g.stroke();
+ matTex.needsUpdate=true;
+};
+function buildLabels(){
+ labels.innerHTML='';lbs=rooms().map(r=>{const el=document.createElement('div');el.className='lb';const q=r.r.slice().sort((a,b)=>(b[1]-b[0])*(b[3]-b[2])-(a[1]-a[0])*(a[3]-a[2]))[0];el.innerHTML=`<i style="background:${VER[A.get(r).v][1]}"></i>${esc(r.n)}`;labels.appendChild(el);return {el,r,v:new THREE.Vector3((q[0]+q[1])/2,.2,(q[2]+q[3])/2)}});
+ if(hasDoor()){const d=document.createElement('div');d.className='lb door';d.textContent='Main door · '+doorPada().k;labels.appendChild(d);const[x,z]=doorPt(),dr=state.plan.dr;lbs.push({el:d,door:1,v:new THREE.Vector3(x+(dr.h?0:Math.sign(x)*1.0),1.2,z+(dr.h?Math.sign(z)*1.0:0))})}
+}
+const HL=new THREE.Color('#5a4214'),NO=new THREE.Color(0);
+highlight=function(){
+ const h=state.hover,cur=h&&h.room?h.room:(!h||!h.door)&&state.pin&&state.pin.room?state.pin.room:null,dr=(h&&h.door)||(!h&&state.pin&&state.pin.door);
+ rooms().forEach(r=>(r.mats||[]).forEach(m=>m.emissive.copy(r===cur?HL:NO)));
+ doorMeshes.forEach(m=>{m.material.emissive=m.material.emissive||new THREE.Color();m.material.emissive.set(dr?'#6a4a10':'#000000')});
+ lbs.forEach(l=>l.el.classList.toggle('on',l.r?l.r===cur:!!dr));
+};
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,pend=null,lastKey='';
+function pick(e){const r=cvs.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);
+ const hit=ray.intersectObjects(world.children,true).find(o=>o.object!==matMesh&&o.object!==base&&o.object.material!==GLASS);if(!hit)return null;
+ if(hit.object.userData.door)return {door:1,x:hit.point.x,z:hit.point.z};return {room:roomAt(hit.point.x,hit.point.z)||null,x:hit.point.x,z:hit.point.z}}
+cvs.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&down)return;pend=e});
+cvs.addEventListener('pointerleave',()=>{pend=null;lastKey='';state.hover=null;highlight();renderPanel()});
+cvs.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+cvs.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const h=pick(e);state.pin=h&&(h.door||h.room)?(h.door?{door:1}:{room:h.room}):null;if(e.pointerType!=='mouse')state.hover=h&&{x:h.x,z:h.z};highlight();renderPanel()}down=null});
+function hoverStep(){if(!pend)return;const e=pend;pend=null;const h=pick(e);const key=h?(h.door?'d':h.room?h.room.n:'-')+zoneOf(bearing(h.x,h.z)):'';if(key===lastKey)return;lastKey=key;state.hover=h;highlight();renderPanel()}
+let tw=null,moved=false;controls.addEventListener('start',()=>{moved=true;tw=null});
+const K=()=>fit/15.5*Math.max(1,1.3/camera.aspect);
+const go=(p,t,inst)=>{const P1=new THREE.Vector3(...p),T1=new THREE.Vector3(...t);if(inst||matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(P1);controls.target.copy(T1);return}tw={p0:camera.position.clone(),p1:P1,t0:controls.target.clone(),t1:T1,k:0}};
+const view3d=i=>go([ctr[0]+9.5*K(),14.5*K(),ctr[1]+16.5*K()],[ctr[0],0,ctr[1]+.3],i),viewTop=()=>go([ctr[0],25*K(),ctr[1]+.01],[ctr[0],0,ctr[1]-.2]);
+$('#v3d').onclick=()=>view3d();$('#vtop').onclick=viewTop;
+const needle=$('#needle'),tmp=new THREE.Vector3();
+function frame(){
+ requestAnimationFrame(frame);
+ if(tw){tw.k=Math.min(1,tw.k+.045);const s=tw.k*tw.k*(3-2*tw.k);camera.position.lerpVectors(tw.p0,tw.p1,s);controls.target.lerpVectors(tw.t0,tw.t1,s);if(tw.k>=1)tw=null}
+ controls.update();hoverStep();renderer.render(scene,camera);
+ const w=cvs.clientWidth,h=cvs.clientHeight;
+ lbs.forEach(l=>{tmp.copy(l.v).project(camera);l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';l.el.style.display=tmp.z<1?'flex':'none'});
+ needle.setAttribute('transform',`rotate(${deg(controls.getAzimuthalAngle())+state.off})`);
+}
+new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!moved&&!tw)view3d(true)}).observe(stage);
+function applyTheme(){if(base)base.material.color.set(isDark()?'#1a2338':'#e6dfd0');hemi.intensity=isDark()?.25:.35}
+new MutationObserver(applyTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+$('#gShow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;state[k]=!state[k];b.setAttribute('aria-pressed',state[k]);if(k==='tall'){buildWalls()}else drawMat()});
+$('#tilt').addEventListener('input',e=>{state.off=+e.target.value;$('#tiltV').textContent=state.off+'°';reanalyse();drawMat();buildLabels();highlight();renderPanel();renderEntr()});
+rebuild=fresh=>{reanalyse();build();renderPanel();renderEntr();if(fresh){moved=false;view3d(true)}};
+$('#load').remove();choose(startIdx,false);frame();
+}
+addEventListener('hashchange',()=>{const i=PLANS.findIndex(p=>'#'+p.id===location.hash);if(i>=0&&PLANS[i]!==state.plan)choose(i,false)});
+}
+</script>
+</body>
+</html>
