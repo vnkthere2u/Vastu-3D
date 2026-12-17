@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VARA Vastu · Plan Mapper</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a consultant's drafting table — calm, precise, nothing hidden from the client
+   IDEA: tracing paper laid over the client's plan, with the VARA compass rose pinned at its centre
+   PICTURE: the uploaded plan itself, marked up, then turned under a fixed north needle with the 16 zones glowing through
+   COLOUR and TYPE: VARA navy #0b1020 + gold #cda455, ivory by day; Jost + Manrope
+   LAYOUT: brand band; four-step rail (Upload · Mark · Orient · Report); large canvas beside a tool panel; report sheet below */
+:root{color-scheme:light dark;--navy:#0b1020;--gold:#cda455;
+ --bg:light-dark(#f4f0e8,#0b1020);--panel:light-dark(#fffdf8,#111a2d);--ink:light-dark(#121a2e,#ece6d8);
+ --mute:light-dark(#5d6371,#9ba1b0);--line:light-dark(#e1d9c9,#222c43);--soft:light-dark(#f1ebdf,#172139);--accent:light-dark(#9a7330,#d8ae5f);
+ --ideal:#2f8a4a;--good:#5e9e44;--ok:#b98a24;--fix:#cf6a28;--bad:#c23b33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jost,Manrope,sans-serif;font-weight:400;line-height:1.12;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1360px;margin:0 auto}.band{padding:clamp(16px,2.6vw,30px) max(4vw,16px)}
+.brand{background:radial-gradient(ellipse at 80% -40%,rgba(205,164,85,.22),transparent 55%),linear-gradient(180deg,#0d1427,#0b1020);color:#f4f0e8;border-bottom:1px solid rgba(205,164,85,.35);padding-block:14px 20px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.lock-up{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.lock-up img{width:48px}
+.word{font-family:Jost,sans-serif;font-weight:300;line-height:1}.word b{display:block;font-weight:400;font-size:20px;letter-spacing:.42em;padding-bottom:4px;border-bottom:1px solid rgba(244,240,232,.7)}.word span{display:block;font-size:11px;letter-spacing:.62em;padding-top:4px}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav a{color:#d9d3c5;text-decoration:none;border:1px solid rgba(205,164,85,.35);border-radius:99px;padding:6px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}nav a[aria-current]{background:var(--gold);color:#0b1020;font-weight:700}
+.hero{margin-top:16px}.hero h1{font-size:clamp(28px,3.6vw,44px);font-weight:300}.hero h1 em{font-style:normal;color:var(--gold)}.hero p{color:#c9c4b8;margin:.4em 0 0;max-width:72ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+.st{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;min-height:56px}
+.st b{display:block;font:500 16px Jost,sans-serif}.st span{font-size:12.5px;color:var(--mute)}
+.st[aria-current=step]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--soft)}
+.st.done b::after{content:" ✓";color:var(--ideal)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.stage{position:relative;height:clamp(440px,70vh,780px);border:1px solid var(--line);border-radius:14px;background:repeating-conic-gradient(light-dark(#efe9de,#141c30) 0 25%,light-dark(#f7f3ec,#101829) 0 50%) 0 0/24px 24px;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.hint{position:absolute;left:10px;top:10px;right:10px;font-size:13px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 10px;pointer-events:none;max-width:560px}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.drop .card{background:var(--panel);border:2px dashed var(--accent);border-radius:16px;padding:28px;max-width:440px}
+.drop h2{font-size:24px;margin-bottom:6px}.drop p{color:var(--mute);margin:.3em 0 1em}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:clamp(440px,70vh,780px);overflow:auto}
+aside h2{font-size:22px;margin-bottom:4px}aside h3{font:500 15px Jost,sans-serif;margin:14px 0 6px;color:var(--accent)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:99px;min-height:40px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#0b1020}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.st:focus-visible,input:focus-visible,select:focus-visible,.rose button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tools .btn{border-radius:10px;text-align:left}
+label.f{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+input[type=text],input[type=number],select,textarea{width:100%;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.list{list-style:none;margin:6px 0 0;padding:0}.list li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.list li.sel{background:var(--soft)}.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}.rose button{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600;font-size:13px}
+.rose button[aria-pressed=true]{background:var(--gold);color:#0b1020;border-color:var(--gold)}
+.big{font:300 30px Jost,sans-serif}.pillc{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;color:#fff}
+.conf{border-radius:10px;padding:8px 10px;background:var(--soft);font-size:13.5px;margin-top:8px}
+/* report sheet */
+#report{margin-top:18px}
+.sheet{background:#fbf8f1;color:#141a2b;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.18);max-width:1000px;margin:0 auto;overflow:hidden}
+.rh{background:radial-gradient(ellipse at 85% -30%,rgba(205,164,85,.28),transparent 60%),#0b1020;color:#f4f0e8;padding:22px 30px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:22px;align-items:center}
+.rh img{width:110px}.rh h2{font-size:28px;font-weight:300}.rh .k{font-size:11px;color:#d9c08a;letter-spacing:.06em}.rh dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:8px 0 0;font-size:13px;color:#cfcabd}.rh dt{color:#d9c08a}.rh dd{margin:0}
+.rb{padding:20px 30px 26px}.rb h3{font:500 18px Jost,sans-serif;color:#0b1020;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid #e3dbcb}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kp div{border-top:2px solid #cda455;padding-top:6px}.kp b{display:block;font:300 26px Jost,sans-serif;color:#0b1020}.kp span{font-size:12px;color:#5d6371}
+.fig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}.fig img{width:100%;border:1px solid #e3dbcb;border-radius:10px;background:#fff}
+.bars{font-size:13px}.bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:5px 0}.bars i{display:block;height:9px;border-radius:5px;background:#e9e2d4;overflow:hidden}.bars i u{display:block;height:100%;background:#0b1020}
+table.rt{width:100%;border-collapse:collapse;font-size:13px}table.rt th,table.rt td{text-align:left;padding:7px 6px;border-bottom:1px solid #e3dbcb;vertical-align:top}table.rt th{font-size:11.5px;color:#5d6371}
+.chip{display:inline-block;border:1px solid #e3dbcb;border-radius:99px;padding:1px 8px;font-size:12px;margin:2px 3px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.box{border:1px solid #e3dbcb;border-radius:10px;padding:10px 12px;background:#fff}
+.box h4{margin:0 0 4px;font:500 15px Jost,sans-serif}.box ul{margin:4px 0 0;padding-left:18px;font-size:13px}
+.lock{color:#9a7330;font-size:12.5px}.fine{font-size:11px;color:#5d6371}
+.saved li{cursor:default}.saved small{color:var(--mute)}
+#modal{position:fixed;inset:0;background:rgba(6,9,18,.62);display:none;place-items:center;z-index:20;padding:16px}#modal.open{display:grid}
+.mbox{background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:24px;width:min(380px,100%);text-align:center}.mbox h2{font-size:24px;margin:8px 0}.err{color:var(--bad);font-size:14px;min-height:1.4em;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--navy);color:#f1ece2;border:1px solid var(--gold);border-radius:99px;padding:8px 16px;font-size:14px;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}#toast.on{opacity:1}
+@media screen and (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}aside{max-height:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media screen and (max-width:700px){.fig,.two{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.rh{grid-template-columns:minmax(0,1fr)}.stage{height:64vh}.bars .r{grid-template-columns:110px minmax(0,1fr) 30px}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff}.brand,.steps,#work,#savedWrap,#toast,.rtools{display:none!important}#report{margin:0}.sheet{box-shadow:none;border-radius:0}.box,.fig,tr{break-inside:avoid}.rh,.kp b{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="brand band"><div class="wrap">
+ <div class="bar"><a class="lock-up" href="index.html"><img src="assets/vara-mark-light.png" alt="VARA Vastu"><span class="word"><b>VARA</b><span>VASTU</span></span></a>
+  <nav><a href="index.html">3D Explorer</a><a href="mapper.html" aria-current="page">Plan Mapper</a><a href="tour.html">Walkthrough</a></nav></div>
+ <div class="hero"><h1>Plan <em>Mapper</em></h1><p>Upload any apartment or townhouse plan, mark the rooms and the door, set the direction you know, and get a 16-zone Vastu report. The plan never leaves this device.</p></div>
+</div></header>
+
+<main class="band" style="padding-top:6px"><div class="wrap">
+ <div class="steps" role="tablist" aria-label="Steps">
+  <button class="st" data-s="1" aria-current="step"><b>1 · Upload</b><span>Image or PDF of the plan</span></button>
+  <button class="st" data-s="2"><b>2 · Mark</b><span>Boundary, rooms, main door</span></button>
+  <button class="st" data-s="3"><b>3 · Orient</b><span>Degree, direction or drag</span></button>
+  <button class="st" data-s="4"><b>4 · Report</b><span>Score, save, print</span></button>
+ </div>
+ <div class="grid" id="work">
+  <div class="stage" id="stage"><canvas id="cv" aria-label="Floor plan workspace"></canvas>
+   <div class="hint" id="hint" hidden></div>
+   <div class="drop" id="drop"><div class="card"><h2>Drop the floor plan here</h2><p>PNG, JPG or PDF (first page). A clear, straight plan works best; a phone photo is fine.</p><label class="btn pri" style="display:inline-flex;align-items:center">Choose a file<input type="file" id="file" accept="image/*,application/pdf" hidden></label><p class="note" style="margin-top:12px">Nothing is uploaded: the plan stays in this browser.</p></div></div>
+   <div class="zoom"><button class="btn" id="zOut" aria-label="Zoom out">−</button><button class="btn" id="zFit">Fit</button><button class="btn" id="zIn" aria-label="Zoom in">+</button></div>
+  </div>
+  <aside id="side" aria-live="polite"></aside>
+ </div>
+ <section id="savedWrap" style="margin-top:18px"><h2 style="font-size:22px;margin-bottom:6px">Saved on this device</h2><div class="in"></div></section>
+ <section id="report"></section>
+</div></main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><form class="mbox" id="mform"><img src="assets/vara-mark-light.png" alt="" style="width:56px;background:#0b1020;border-radius:12px;padding:6px"><h2 id="mt">Consultant access</h2><p class="note">Unlock the VARA library to include zone meanings, entrance effects and materials in reports.</p>
+ <input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="current-password"><div class="err" id="perr"></div><div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn" id="mcancel">Cancel</button><button class="btn pri">Unlock</button></div></form></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const VAULT=/*__VAULT__*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+try{const t=localStorage.getItem('vara-theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+/* ---------- knowledge (public) ---------- */
+const Z=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const ZN=['North','North North East','North East','East North East','East','East South East','South East','South South East','South','South South West','South West','West South West','West','West North West','North West','North North West'];
+const ZEL=['water','water','water','air','air','air','fire','fire','fire','earth','earth','space','space','space','space','water'];
+const EL={water:{n:'Water',c:'#2c3aa0',cols:['Blue','Black'],sup:'space',kill:'earth'},air:{n:'Air',c:'#6f9330',cols:['Green','Sea green'],sup:'water',kill:'space'},fire:{n:'Fire',c:'#dc2a2f',cols:['Red','Orange','Pink'],sup:'air',kill:'water'},earth:{n:'Earth',c:'#c3972a',cols:['Yellow','Beige'],sup:'fire',kill:'air'},space:{n:'Space',c:'#7c6d66',cols:['White','Grey','Off-white'],sup:'earth',kill:'fire'}};
+const SIDE={E:['Shikhi','Parjanya','Jayant','Indra','Surya','Satya','Bhrisha','Antariksh'],S:['Anil','Pusha','Vitatha','Grihakshat','Yama','Gandharva','Bhringraj','Mriga'],W:['Pitra','Dauvarik','Sugriva','Pushpadant','Varuna','Asura','Shosha','Papyakshma'],N:['Roga','Naga','Mukhya','Bhallat','Soma','Bhujag','Aditi','Diti']};
+const GOOD=['N3','N4','E3','E4','S2','S3','S4','W3','W4'],MIXED=['N5','N6','N7','N8','W5'];
+const PADAS=[];['E','S','W','N'].forEach(s=>SIDE[s].forEach((d,i)=>{const k=s+(i+1);PADAS.push({k,s,i,d,q:GOOD.includes(k)?'good':MIXED.includes(k)?'mixed':'bad'})}));
+const QN={good:'Auspicious',mixed:'Mixed',bad:'Inauspicious'},QC={good:'#2f8a4a',mixed:'#b98a24',bad:'#c23b33'};
+const TYPES={master:['Master bedroom','#7a5c3e'],bed:['Bedroom','#a0825f'],kitchen:['Kitchen','#c0392b'],toilet:['Toilet / bath','#2f6fa3'],living:['Living','#5e9e44'],dining:['Dining','#88a843'],pooja:['Pooja','#cda455'],study:['Study','#6a5acd'],utility:['Utility / laundry','#4b8a8a'],store:['Store','#7d7d7d'],stairs:['Staircase','#8e5a2b'],foyer:['Foyer / passage','#a3a3a3'],dress:['Dressing','#9c7c63'],balcony:['Balcony / terrace','#3f9fb5']};
+const RULES={master:[-1,-1,-2,-1,-1,-1,-2,0,1,0,2,1,1,-1,0,1],bed:[0,0,-2,-1,0,-1,-1,0,1,-1,1,2,2,-1,1,1],kitchen:[-2,-1,-2,-1,0,0,2,1,1,-1,-2,-1,0,-1,1,-1],toilet:[-2,-2,-2,-1,-1,2,-1,-1,-1,2,-2,-1,-1,2,-1,-1],living:[2,1,1,2,2,0,-1,0,0,-1,-1,0,1,0,1,0],dining:[0,0,-1,1,1,-1,0,0,0,-1,0,1,2,-1,1,0],pooja:[1,1,2,1,1,-2,-1,-1,-1,-2,-1,0,1,-2,0,0],study:[1,0,1,0,1,-1,0,0,0,-1,0,2,1,-1,0,0],utility:[-1,-1,-2,0,0,1,0,0,0,1,-1,0,0,2,1,0],store:[-1,-1,-2,0,0,0,0,0,1,1,1,0,0,0,1,0],stairs:[-2,-2,-2,-1,-1,0,-1,1,2,1,2,1,2,1,1,0],foyer:[2,1,0,1,2,-1,0,0,0,-1,-2,0,1,-1,0,0],dress:[0,0,-1,0,0,0,0,0,1,1,2,1,1,0,1,0],balcony:[2,2,2,2,2,0,0,0,-1,-1,-2,-1,0,0,0,1]};
+const VER=[['Avoid','#c23b33'],['Needs balancing','#cf6a28'],['Acceptable','#b98a24'],['Good','#5e9e44'],['Ideal','#2f8a4a']];
+const verdict=s=>s>=1.4?4:s>=.6?3:s>=-.2?2:s>=-1?1:0;
+const TIP={master:'Bed head to the South or West; heavy wardrobe on the South-West walls.',bed:'Bed head South or East; study desk facing North or East.',kitchen:'Cook facing East; sink and hob apart.',toilet:'Door shut, lid down, dry and ventilated.',living:'Heavy seating to the South and West; keep North and North-East light.',dining:'Family faces East or North while eating.',pooja:'Pray facing East or North; nothing stored above.',study:'Sit facing East or North.',utility:'Keep dry; washing machine to the West or North-West.',store:'Heavy storage to the South and West.',stairs:'Stairs climbing clockwise; never in the North-East or centre.',foyer:'Bright, clean threshold; no clutter.',dress:'Tall wardrobes on South and West walls.',balcony:'Light planters; heavier pots to the South and West.'};
+let P=null; // decrypted proprietary data
+/* ---------- state ---------- */
+const S={step:1,img:null,url:null,w:0,h:0,boundary:[],closed:false,rooms:[],door:null,sel:null,tool:'boundary',
+ orient:{method:'facing',deg:90,mode:'out',facing:4,north:0,unc:11.25,dragUnc:10,decl:0},includeBal:false,meta:{client:'',property:'',notes:''},id:null};
+const undo=[];const snap=()=>{undo.push(JSON.stringify({b:S.boundary,c:S.closed,r:S.rooms,d:S.door}));if(undo.length>60)undo.shift()};
+const restore=()=>{const u=undo.pop();if(!u)return;const o=JSON.parse(u);S.boundary=o.b;S.closed=o.c;S.rooms=o.r;S.door=o.d;S.sel=null;draw();side()};
+/* ---------- canvas & view ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d'),stage=$('#stage');let V={s:1,x:0,y:0},DPR=1;
+function fit(){if(!S.img)return;const W=cv.clientWidth,H=cv.clientHeight;if(S.step===3){const d=Math.hypot(S.w,S.h);V.s=Math.min(W,H)/d*.9;V.x=W/2;V.y=H/2;return}V.s=Math.min(W/S.w,H/S.h)*.92;V.x=(W-S.w*V.s)/2;V.y=(H-S.h*V.s)/2}
+new ResizeObserver(()=>{DPR=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*DPR;cv.height=cv.clientHeight*DPR;if(!V.init){fit();V.init=1}draw()}).observe(stage);
+const toImg=(px,py)=>[(px-V.x)/V.s,(py-V.y)/V.s];
+/* ---------- geometry ---------- */
+const deg=r=>r*180/Math.PI,rad=d=>d*Math.PI/180,norm=a=>((a%360)+360)%360;
+const angOf=(dx,dy)=>norm(deg(Math.atan2(dx,-dy))); // clockwise from image-up
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function bbox(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;p.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)});return[a,b,c,d]}
+function centre(){const p=S.boundary;if(p.length<3)return null;const bal=S.includeBal?S.rooms.filter(r=>r.type==='balcony'):[];
+ const pts=p.concat(...bal.map(r=>[[r.x0,r.y0],[r.x1,r.y1]]));const[a,b,c,d]=bbox(pts);const n=140;let sx=0,sy=0,k=0;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=a+(i+.5)*(c-a)/n,y=b+(j+.5)*(d-b)/n;if(inPoly(x,y,p)||bal.some(r=>x>=Math.min(r.x0,r.x1)&&x<=Math.max(r.x0,r.x1)&&y>=Math.min(r.y0,r.y1)&&y<=Math.max(r.y0,r.y1))){sx+=x;sy+=y;k++}}return k?[sx/k,sy/k]:null}
+function computeNorth(){const o=S.orient;if(o.method==='drag')return o.north;if(!S.door)return null;const ain=angOf(S.door.ax-S.door.x,S.door.ay-S.door.y),aout=norm(ain+180);
+ if(o.method==='degree')return norm((o.mode==='out'?aout:ain)-(+o.deg+(+o.decl||0)));if(o.method==='facing')return norm(aout-o.facing*22.5);if(o.method==='phone')return norm(aout-(+o.deg||0));return null}
+function uncertainty(){const o=S.orient;return o.method==='degree'?5:o.method==='phone'?8:o.method==='facing'?(o.coarse?22.5:11.25):(+o.dragUnc||10)}
+/* ---------- analysis ---------- */
+function analyse(north){const c=centre();if(!c||north==null)return null;const bear=(x,y)=>norm(angOf(x-c[0],y-c[1])-north),zo=b=>Math.floor(((b+11.25)%360)/22.5);
+ const rooms=S.rooms.map(r=>{const h=new Array(16).fill(0),n=22;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=Math.min(r.x0,r.x1)+(i+.5)*Math.abs(r.x1-r.x0)/n,y=Math.min(r.y0,r.y1)+(j+.5)*Math.abs(r.y1-r.y0)/n;h[zo(bear(x,y))]++}
+  const cov=h.map((v,i)=>({i,p:v/(n*n)})).filter(o=>o.p>.03).sort((a,b)=>b.p-a.p);const s=cov.reduce((t,o)=>t+o.p*((RULES[r.type]||[])[o.i]||0),0);
+  const at=c[0]>=Math.min(r.x0,r.x1)&&c[0]<=Math.max(r.x0,r.x1)&&c[1]>=Math.min(r.y0,r.y1)&&c[1]<=Math.max(r.y0,r.y1);return{r,cov,s,v:verdict(s),z:cov[0]?cov[0].i:0,atCentre:at}});
+ let door=null;if(S.door){const b=bear(S.door.x,S.door.y);door=PADAS[Math.floor(norm(b-45)/11.25)];door={...door,b,zone:zo(b)}}
+ // shape: cut / extended corners in the north-up frame
+ const p=S.boundary,rotP=p.map(([x,y])=>{const a=rad(-north),dx=x-c[0],dy=y-c[1];return[dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a)]}),[a1,b1,c1,d1]=bbox(rotP),n=80;let inside=0,miss=new Array(16).fill(0);
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=a1+(i+.5)*(c1-a1)/n,y=b1+(j+.5)*(d1-b1)/n;if(inPoly(x,y,rotP))inside++;else miss[zo(angOf(x,y))]++}
+ const fill=inside/(n*n),cuts=miss.map((v,i)=>({i,p:v/(n*n)})).filter(o=>o.p>.03).sort((a,b)=>b.p-a.p);
+ return{north,c,rooms,door,fill,cuts}}
+const SC=s=>Math.max(0,Math.min(10,(s+2)/4*10));
+function index(A){const cat=[],add=(name,w,val,why)=>{if(val==null)return;cat.push({name,w,val,why})};
+ const by=t=>A.rooms.filter(o=>o.r.type===t),avg=a=>a.reduce((t,o)=>t+SC(o.s),0)/a.length;
+ const cutBad=A.cuts.filter(o=>[2,10].includes(o.i)).reduce((t,o)=>t+o.p,0);add('Plot geometry',15,Math.max(0,Math.min(10,(A.fill-.55)/.45*10-cutBad*25)),A.cuts.length?'Cuts in '+A.cuts.slice(0,3).map(o=>Z[o.i]).join(', '):'Regular footprint');
+ const cr=A.rooms.find(o=>o.atCentre);add('Brahmasthan (centre)',15,!cr?9:['living','foyer','dining','balcony'].includes(cr.r.type)?10:['toilet','kitchen','stairs','store'].includes(cr.r.type)?2:6,cr?'Centre falls in '+cr.r.name:'Centre open');
+ if(A.door)add('Main entrance',10,A.door.q==='good'?9:A.door.q==='mixed'?6:3,'Entrance '+A.door.k);
+ if(by('kitchen').length)add('Kitchen',15,avg(by('kitchen')),by('kitchen').map(o=>Z[o.z]).join(', '));
+ const ms=by('master').length?by('master'):by('bed');if(ms.length)add('Master suite',15,Math.max(...ms.map(o=>SC(o.s))),ms.map(o=>Z[o.z]).join(', '));
+ const t=by('toilet');if(t.length)add('Toilets & drainage',15,.5*avg(t)+.5*Math.min(...t.map(o=>SC(o.s))),t.map(o=>Z[o.z]).join(', '));
+ const st=by('stairs');if(st.length)add('Staircase',5,avg(st),st.map(o=>Z[o.z]).join(', '));
+ const rest=A.rooms.filter(o=>!['kitchen','toilet','stairs','balcony'].includes(o.r.type)&&!ms.includes(o));if(rest.length)add('Other rooms',5,avg(rest),rest.length+' spaces');
+ const bl=by('balcony');if(bl.length)add('Open spaces',5,avg(bl),bl.map(o=>Z[o.z]).join(', '));
+ const W=cat.reduce((t,c)=>t+c.w,0);return{score:cat.reduce((t,c)=>t+c.w*c.val,0)/W,cat}}
+/* ---------- drawing ---------- */
+function rr(r){return[Math.min(r.x0,r.x1),Math.min(r.y0,r.y1),Math.abs(r.x1-r.x0),Math.abs(r.y1-r.y0)]}
+function drawMarkup(g,sc,opt={}){ // in image coords, sc = px per image unit (for line widths)
+ const lw=1/sc;if(S.boundary.length){g.beginPath();S.boundary.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(S.closed)g.closePath();g.strokeStyle='#cda455';g.lineWidth=3*lw;g.setLineDash(S.closed?[]:[8*lw,6*lw]);g.stroke();g.setLineDash([]);if(!opt.clean)S.boundary.forEach(([x,y])=>{g.fillStyle='#0b1020';g.beginPath();g.arc(x,y,5*lw,0,7);g.fill();g.strokeStyle='#cda455';g.lineWidth=2*lw;g.stroke()})}
+ S.rooms.forEach(r=>{const[x,y,w,h]=rr(r),col=TYPES[r.type][1];g.fillStyle=col+(opt.clean?'40':'33');g.fillRect(x,y,w,h);g.strokeStyle=col;g.lineWidth=(S.sel===r?3.5:2)*lw;g.strokeRect(x,y,w,h);
+  if(!opt.noLabels){g.save();g.translate(x+w/2,y+h/2);if(opt.rot)g.rotate(-opt.rot);const fs=Math.max(11,Math.min(16,w*sc/9))*lw;g.font=`700 ${fs}px Manrope, sans-serif`;g.textAlign='center';g.textBaseline='middle';const t=r.name||TYPES[r.type][0];const tw=g.measureText(t).width;g.fillStyle='rgba(255,253,248,.9)';g.fillRect(-tw/2-4*lw,-fs*.7,tw+8*lw,fs*1.4);g.fillStyle='#121a2e';g.fillText(t,0,0);g.restore()}
+  if(S.sel===r&&!opt.clean){g.fillStyle='#cda455';[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>g.fillRect(a-5*lw,b-5*lw,10*lw,10*lw))}});
+ if(S.door){const{x,y,ax,ay}=S.door;g.strokeStyle='#0b1020';g.fillStyle='#cda455';g.lineWidth=4*lw;g.beginPath();g.moveTo(x,y);g.lineTo(ax,ay);g.stroke();const a=Math.atan2(ay-y,ax-x),L=16*lw;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-L*Math.cos(a-.45),ay-L*Math.sin(a-.45));g.lineTo(ax-L*Math.cos(a+.45),ay-L*Math.sin(a+.45));g.closePath();g.fill();g.stroke();g.beginPath();g.arc(x,y,7*lw,0,7);g.fillStyle='#cda455';g.fill();g.stroke()}}
+function drawChakra(g,c,north,R,sc,clip){g.save();if(clip&&S.closed){g.beginPath();S.boundary.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip()}
+ for(let i=0;i<16;i++){const b0=i*22.5-11.25,b1=b0+22.5;g.beginPath();g.moveTo(c[0],c[1]);g.arc(c[0],c[1],R,rad(b0+north-90),rad(b1+north-90));g.closePath();g.fillStyle=EL[ZEL[i]].c;g.globalAlpha=.28;g.fill();g.globalAlpha=.9;g.strokeStyle='#fff';g.lineWidth=1.5/sc;g.stroke()}g.restore();g.globalAlpha=1}
+function drawRose(g,W,H,north,unc){ // screen-space ring labels around the rotated plan (plan rotated so north is up)
+ const r=Math.min(W,H)/2-14,cx0=W/2,cy0=H/2;g.save();g.strokeStyle='rgba(205,164,85,.8)';g.lineWidth=1.5;g.beginPath();g.arc(cx0,cy0,r,0,7);g.stroke();
+ const fs=Math.max(12,Math.round(Math.min(W,H)/48));g.font=`700 ${fs}px Manrope, sans-serif`;g.textAlign='center';g.textBaseline='middle';for(let i=0;i<16;i++){const a=rad(i*22.5-90);const t=Z[i];const x=cx0+Math.cos(a)*(r-fs*1.3),y=cy0+Math.sin(a)*(r-fs*1.3);g.fillStyle='rgba(255,253,248,.92)';const tw=g.measureText(t).width;g.fillRect(x-tw/2-4,y-fs*.75,tw+8,fs*1.5);g.fillStyle=i%4?'#121a2e':'#9a7330';g.fillText(t,x,y)}
+ // uncertainty wedge at north
+ g.fillStyle='rgba(205,164,85,.25)';g.beginPath();g.moveTo(cx0,cy0);g.arc(cx0,cy0,r,rad(-90-unc),rad(-90+unc));g.closePath();g.fill();g.fillStyle='#c23b33';g.beginPath();g.moveTo(cx0,cy0-r+2);g.lineTo(cx0-9,cy0-r+26);g.lineTo(cx0+9,cy0-r+26);g.closePath();g.fill();g.restore()}
+function draw(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);if(!S.img)return;const W=cv.clientWidth,H=cv.clientHeight;cx.setTransform(DPR,0,0,DPR,0,0);
+ if(S.step===3){const north=computeNorth();if(north==null){cx.fillStyle='#5d6371';cx.font='15px Manrope';cx.textAlign='center';cx.fillText('Mark the main door in step 2, or use “Drag to align”.',W/2,H/2);return}
+  const c=centre()||[S.w/2,S.h/2];cx.save();cx.translate(W/2,H/2);cx.scale(V.s,V.s);cx.rotate(rad(-north));cx.translate(-c[0],-c[1]);cx.drawImage(S.img,0,0);drawChakra(cx,c,north,Math.hypot(S.w,S.h),V.s,true);drawMarkup(cx,V.s,{clean:1,rot:rad(-north)});
+  cx.fillStyle='#fff';cx.strokeStyle='#0b1020';cx.lineWidth=2/V.s;cx.beginPath();cx.arc(c[0],c[1],9/V.s,0,7);cx.fill();cx.stroke();cx.restore();drawRose(cx,W,H,north,uncertainty());return}
+ cx.save();cx.translate(V.x,V.y);cx.scale(V.s,V.s);cx.drawImage(S.img,0,0);drawMarkup(cx,V.s);if(S.tool==='boundary'&&!S.closed&&S.boundary.length&&S.hover){const[a,b]=S.boundary[S.boundary.length-1];cx.strokeStyle='#cda455';cx.lineWidth=1.5/V.s;cx.setLineDash([6/V.s,5/V.s]);cx.beginPath();cx.moveTo(a,b);cx.lineTo(...S.hover);cx.stroke();cx.setLineDash([])}
+ if(S.draft){const[x,y,w,h]=rr(S.draft);cx.strokeStyle='#cda455';cx.lineWidth=2/V.s;cx.setLineDash([6/V.s,4/V.s]);cx.strokeRect(x,y,w,h);cx.setLineDash([])}
+ const c=centre();if(c&&S.closed){cx.fillStyle='#fff';cx.strokeStyle='#0b1020';cx.lineWidth=2/V.s;cx.beginPath();cx.arc(c[0],c[1],8/V.s,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(c[0]-5/V.s,c[1]);cx.lineTo(c[0]+5/V.s,c[1]);cx.moveTo(c[0],c[1]-5/V.s);cx.lineTo(c[0],c[1]+5/V.s);cx.stroke()}cx.restore()}
+/* ---------- input ---------- */
+let drag=null;const ptrs=new Map();
+cv.addEventListener('pointerdown',e=>{if(!S.img)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+ if(ptrs.size===2){drag={pinch:1,d0:dist2(),s0:V.s};return}
+ const[x,y]=toImg(e.offsetX,e.offsetY),tol=10/V.s;
+ if(S.step===3){if(S.orient.method!=='drag'){S.orient.method='drag';S.orient.north=computeNorth()??0;side()}const W=cv.clientWidth/2,H=cv.clientHeight/2;drag={rot:1,a0:Math.atan2(e.offsetY-H,e.offsetX-W),n0:S.orient.north};return}
+ if(S.tool==='hand'||e.button===1){drag={pan:1,x:e.offsetX,y:e.offsetY,vx:V.x,vy:V.y};return}
+ if(S.tool==='boundary'){if(S.closed){toast('Boundary closed. Use Select to adjust points, or Clear.');return}snap();if(S.boundary.length>2&&Math.hypot(x-S.boundary[0][0],y-S.boundary[0][1])<tol*1.6){S.closed=true;toast('Boundary closed');side()}else S.boundary.push([x,y]);draw();return}
+ if(S.tool==='rect'){if(S.closed){toast('Boundary already set: Clear it first');return}snap();drag={newB:1,x,y};S.draft={x0:x,y0:y,x1:x,y1:y};return}
+ if(S.tool==='room'){drag={newR:1,x,y};S.draft={x0:x,y0:y,x1:x,y1:y};return}
+ if(S.tool==='door'){snap();S.door={x,y,ax:x,ay:y};drag={door:1};draw();return}
+ if(S.tool==='select'){const vi=S.boundary.findIndex(([a,b])=>Math.hypot(a-x,b-y)<tol*1.4);if(vi>=0){snap();drag={vert:vi};return}
+  if(S.sel){const[rx,ry,w,h]=rr(S.sel),cs=[[rx,ry],[rx+w,ry],[rx,ry+h],[rx+w,ry+h]],ci=cs.findIndex(([a,b])=>Math.hypot(a-x,b-y)<tol*1.4);if(ci>=0){snap();const r=S.sel;r.x0=rx;r.y0=ry;r.x1=rx+w;r.y1=ry+h;drag={corner:ci};return}}
+  const hit=[...S.rooms].reverse().find(r=>{const[a,b,w,h]=rr(r);return x>=a&&x<=a+w&&y>=b&&y<=b+h});S.sel=hit||null;if(hit){snap();drag={move:1,x,y,o:{...hit}}}side();draw()}});
+const dist2=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+cv.addEventListener('pointermove',e=>{if(!S.img)return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);const[x,y]=toImg(e.offsetX,e.offsetY);
+ if(!drag){if(S.tool==='boundary'&&S.step===2){S.hover=[x,y];draw()}return}
+ if(drag.pinch&&ptrs.size===2){const k=dist2()/drag.d0;zoomAt(cv.clientWidth/2,cv.clientHeight/2,drag.s0*k/V.s);return}
+ if(drag.rot){const W=cv.clientWidth/2,H=cv.clientHeight/2,a=Math.atan2(e.offsetY-H,e.offsetX-W);S.orient.north=norm(drag.n0-deg(a-drag.a0));draw();orientLive();return}
+ if(drag.pan){V.x=drag.vx+e.offsetX-drag.x;V.y=drag.vy+e.offsetY-drag.y;draw();return}
+ if(drag.newB||drag.newR){S.draft.x1=x;S.draft.y1=y;draw();return}
+ if(drag.door){S.door.ax=x;S.door.ay=y;draw();return}
+ if(drag.vert!=null){S.boundary[drag.vert]=[x,y];draw();return}
+ if(drag.corner!=null){const r=S.sel;if(drag.corner%2===0)r.x0=x;else r.x1=x;if(drag.corner<2)r.y0=y;else r.y1=y;draw();return}
+ if(drag.move){const r=S.sel,dx=x-drag.x,dy=y-drag.y;r.x0=drag.o.x0+dx;r.x1=drag.o.x1+dx;r.y0=drag.o.y0+dy;r.y1=drag.o.y1+dy;draw()}});
+cv.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(!drag)return;
+ if(drag.newB){const r=S.draft;S.draft=null;if(Math.abs(r.x1-r.x0)>10&&Math.abs(r.y1-r.y0)>10){const[a,b,w,h]=rr(r);S.boundary=[[a,b],[a+w,b],[a+w,b+h],[a,b+h]];S.closed=true;toast('Boundary set')}else undo.pop()}
+ if(drag.newR){const r=S.draft;S.draft=null;if(Math.abs(r.x1-r.x0)>8&&Math.abs(r.y1-r.y0)>8){snap();const room={id:Date.now()+Math.random(),type:$('#rtype')?$('#rtype').value:'bed',name:'',x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1};S.rooms.push(room);S.sel=room}}
+ if(drag.door&&Math.hypot(S.door.ax-S.door.x,S.door.ay-S.door.y)<12/V.s){S.door.ax=S.door.x;S.door.ay=S.door.y-40/V.s;toast('Drag from the door in the direction you walk in')}
+ drag=null;draw();side();autosave()});
+cv.addEventListener('dblclick',e=>{if(S.step===2&&S.tool==='boundary'&&S.boundary.length>2&&!S.closed){S.closed=true;toast('Boundary closed');side();draw()}});
+cv.addEventListener('wheel',e=>{if(!S.img)return;e.preventDefault();zoomAt(e.offsetX,e.offsetY,e.deltaY<0?1.12:1/1.12)},{passive:false});
+function zoomAt(px,py,k){if(S.step===3){V.s*=k;draw();return}V.x=px-(px-V.x)*k;V.y=py-(py-V.y)*k;V.s*=k;draw()}
+$('#zIn').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,1.2);$('#zOut').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,1/1.2);$('#zFit').onclick=()=>{fit();draw()};
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if((e.key==='Delete'||e.key==='Backspace')&&S.sel){snap();S.rooms=S.rooms.filter(r=>r!==S.sel);S.sel=null;side();draw();autosave()}if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();restore()}if(e.key==='Escape'&&S.step===2&&S.tool==='boundary'&&!S.closed&&S.boundary.length){snap();S.boundary.pop();draw()}});
+/* ---------- upload ---------- */
+async function loadFile(f){if(!f)return;try{let url;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(!window.pdfjsLib)throw new Error('PDF reader not available; please upload a PNG or JPG screenshot.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await pdf.getPage(1),vp=pg.getViewport({scale:1}),sc=Math.min(3,2400/Math.max(vp.width,vp.height)),v2=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=v2.width;c.height=v2.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v2}).promise;url=c.toDataURL('image/jpeg',.9)}
+  else url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  await setImage(url,true);if(!S.meta.property)S.meta.property=f.name.replace(/\.[^.]+$/,'');go(2);toast('Plan loaded')}catch(err){toast(err.message||'Could not read that file')}}
+function setImage(url,downscale){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{let u=url;if(downscale&&Math.max(im.width,im.height)>2200){const k=2200/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);u=c.toDataURL('image/jpeg',.88);const i2=new Image();i2.onload=()=>{S.img=i2;S.url=u;S.w=i2.width;S.h=i2.height;$('#drop').hidden=true;fit();draw();res()};i2.src=u;return}S.img=im;S.url=u;S.w=im.width;S.h=im.height;$('#drop').hidden=true;fit();draw();res()};im.onerror=()=>rej(new Error('Not an image file'));im.src=url})}
+$('#file').onchange=e=>loadFile(e.target.files[0]);
+stage.addEventListener('dragover',e=>{e.preventDefault()});stage.addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
+/* ---------- steps & side panel ---------- */
+function go(n){if(n>1&&!S.img){toast('Upload a plan first');return}if(n===3&&(!S.closed)){toast('Close the outer boundary first (step 2)');n=2}if(n===4){const north=computeNorth();if(north==null||!S.closed||!S.rooms.length){toast(S.rooms.length?'Set the orientation first':'Mark at least one room');return}}
+ S.step=n;document.querySelectorAll('.st').forEach(b=>{b.setAttribute('aria-current',+b.dataset.s===n?'step':'false');b.classList.toggle('done',+b.dataset.s<n)});$('#hint').hidden=n===1||!S.img;fit();draw();side();if(n===4)buildReport()}
+document.querySelectorAll('.st').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+function side(){const sd=$('#side'),h=$('#hint');
+ if(S.step===1){sd.innerHTML=`<h2>Start a mapping</h2><label class="f" for="mc">Client name</label><input type="text" id="mc" value="${esc(S.meta.client)}"><label class="f" for="mp">Property</label><input type="text" id="mp" value="${esc(S.meta.property)}" placeholder="e.g. Unit 2206, Radiant Breeze"><p class="note">Upload the plan on the left. Best results come from the developer's measured plan rather than a marketing render.</p><h3>Saved reports</h3><div id="savedSide"></div>`;bindMeta();listSaved();return}
+ if(S.step===2){const tl=S.tool;h.textContent={boundary:'Click each outer corner of the home; click the first point (or double-click) to close. Esc removes the last point.',rect:'Drag a rectangle around the whole home (quick boundary for rectangular plans).',room:'Drag a box over each room, then set its type on the right. Rooms may overlap walls slightly.',door:'Press on the main door and drag in the direction you walk IN.',select:'Click a room to edit or move it; drag corner squares to resize; drag boundary points to adjust.',hand:'Drag to move the plan; scroll or pinch to zoom.'}[tl];
+  sd.innerHTML=`<h2>Mark the plan</h2><div class="tools">${[['boundary','Outer boundary'],['rect','Boundary (box)'],['room','Add room'],['door','Main door'],['select','Select / edit'],['hand','Move view']].map(([k,t])=>`<button class="btn" data-tool="${k}" aria-pressed="${tl===k}">${t}</button>`).join('')}</div>
+   <label class="f" for="rtype">New room type</label><select id="rtype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+   ${S.sel?`<h3>Selected room</h3><label class="f" for="stype">Type</label><select id="stype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${S.sel.type===k?'selected':''}>${v[0]}</option>`).join('')}</select><label class="f" for="sname">Label (optional)</label><input type="text" id="sname" value="${esc(S.sel.name)}" placeholder="${TYPES[S.sel.type][0]}"><div class="row" style="margin-top:8px"><button class="btn" id="sdel">Delete room</button></div>`:''}
+   <h3>Checklist</h3><ul class="list" style="cursor:default"><li>Outer boundary <b>${S.closed?'✓':'—'}</b></li><li>Rooms marked <b>${S.rooms.length}</b></li><li>Main door <b>${S.door?'✓':'—'}</b></li></ul>
+   <ul class="list" id="rlist">${S.rooms.map((r,i)=>`<li data-i="${i}" class="${S.sel===r?'sel':''}"><span class="row"><span class="sw" style="background:${TYPES[r.type][1]}"></span>${esc(r.name||TYPES[r.type][0])}</span><small>${TYPES[r.type][0]}</small></li>`).join('')}</ul>
+   <div class="row" style="margin-top:10px"><button class="btn" id="undo">Undo</button><button class="btn" id="clrB">Clear boundary</button><button class="btn pri" id="next3">Next: orient →</button></div>
+   <label class="row" style="margin-top:10px;font-size:13px"><input type="checkbox" id="inBal" ${S.includeBal?'checked':''}> Include balconies when finding the centre</label>`;
+  sd.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{S.tool=b.dataset.tool;S.hover=null;side();draw()});
+  if($('#rtype'))$('#rtype').value=S.lastType||'bed';$('#rtype').onchange=e=>S.lastType=e.target.value;
+  if(S.sel){$('#stype').onchange=e=>{snap();S.sel.type=e.target.value;S.lastType=e.target.value;side();draw();autosave()};$('#sname').oninput=e=>{S.sel.name=e.target.value;draw();autosave()};$('#sdel').onclick=()=>{snap();S.rooms=S.rooms.filter(r=>r!==S.sel);S.sel=null;side();draw();autosave()}}
+  $('#rlist').onclick=e=>{const li=e.target.closest('li');if(!li)return;S.sel=S.rooms[+li.dataset.i];S.tool='select';side();draw()};
+  $('#undo').onclick=restore;$('#clrB').onclick=()=>{snap();S.boundary=[];S.closed=false;draw();side()};$('#next3').onclick=()=>go(3);$('#inBal').onchange=e=>{S.includeBal=e.target.checked;draw();autosave()};return}
+ if(S.step===3){const o=S.orient;h.textContent='The plan turns so true north points to the red needle. Drag on the plan at any time to fine-tune by hand.';
+  sd.innerHTML=`<h2>Orient the plan</h2><p class="note">Use whatever you know best. Each method carries its own margin of error, and the report re-checks every finding across that margin.</p>
+   <div class="tabs" style="margin-top:8px">${[['degree','Compass degree'],['facing','Facing direction'],['drag','Drag to align'],['phone','Use this phone']].map(([k,t])=>`<button class="btn" data-m="${k}" aria-pressed="${o.method===k}">${t}</button>`).join('')}</div>
+   <div id="mbody"></div><div class="conf" id="olive"></div><div class="row" style="margin-top:10px"><button class="btn" id="back2">← Back to marking</button><button class="btn pri" id="next4">Generate report →</button></div>`;
+  sd.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m==='drag')o.north=computeNorth()??o.north;o.method=b.dataset.m;side();draw()});
+  const mb=$('#mbody');
+  if(o.method==='degree')mb.innerHTML=`${S.door?'':'<p class="note" style="color:var(--bad)">Mark the main door in step 2 first.</p>'}<label class="f" for="odeg">Compass reading (°)</label><input type="number" id="odeg" min="0" max="359" step="1" value="${o.deg}"><label class="f" for="omode">The reading was taken…</label><select id="omode"><option value="out" ${o.mode==='out'?'selected':''}>Standing at the main door, facing OUT of the home</option><option value="in" ${o.mode==='in'?'selected':''}>Standing at the main door, facing INTO the home</option></select><label class="f" for="odecl">Declination correction (°, optional)</label><input type="number" id="odecl" step=".5" value="${o.decl}"><p class="note">Hold the phone flat at chest height, away from the door frame and metal. Margin ±5°.</p>`;
+  if(o.method==='facing')mb.innerHTML=`${S.door?'':'<p class="note" style="color:var(--bad)">Mark the main door in step 2 first.</p>'}<p class="note" style="margin-top:8px">Which way does the main door face when you step out of it?</p><div class="rose">${Z.map((z,i)=>`<button data-f="${i}" aria-pressed="${o.facing===i}" title="${ZN[i]}">${z}</button>`).join('')}</div><label class="row" style="margin-top:8px;font-size:13px"><input type="checkbox" id="ocoarse" ${o.coarse?'checked':''}> I only know it roughly (one of 8 directions)</label><p class="note">Margin ±${o.coarse?'22.5':'11.25'}°: the report shows which findings could change within it.</p>`;
+  if(o.method==='drag')mb.innerHTML=`<p class="note" style="margin-top:8px">Drag on the plan (or use the slider) until it sits the way the home sits in reality, with true north at the red needle. If the drawing has a printed north arrow, line that arrow up with the needle.</p><label class="f" for="onorth">Rotation</label><input type="range" id="onorth" min="0" max="359" step="1" value="${Math.round(o.north)}"><div class="row" style="margin-top:6px"><button class="btn" id="m5">−5°</button><button class="btn" id="m1">−1°</button><button class="btn" id="p1">+1°</button><button class="btn" id="p5">+5°</button></div><label class="f" for="ounc">How sure are you of this alignment?</label><select id="ounc"><option value="5" ${o.dragUnc==5?'selected':''}>Matched a printed north arrow (±5°)</option><option value="10" ${o.dragUnc==10?'selected':''}>Fairly sure (±10°)</option><option value="20" ${o.dragUnc==20?'selected':''}>Rough idea (±20°)</option></select>`;
+  if(o.method==='phone')mb.innerHTML=`${S.door?'':'<p class="note" style="color:var(--bad)">Mark the main door in step 2 first.</p>'}<p class="note" style="margin-top:8px">On site: stand at the main door facing OUT, hold the phone flat, then tap Capture.</p><div class="big" id="live">—</div><div class="row"><button class="btn" id="pstart">Start compass</button><button class="btn pri" id="pcap" disabled>Capture</button></div><p class="note">Works on phones with a compass sensor in the browser. Inside the Claude app viewer it may be blocked: use the Pages link instead.</p>`;
+  bindOrient();orientLive();$('#back2').onclick=()=>go(2);$('#next4').onclick=()=>go(4);return}
+ if(S.step===4){h.hidden=true;sd.innerHTML=`<h2>Report ready</h2><p class="note">The report is below. Save it to this device's library, print it to PDF, or export it as a file you can back up or move to another device.</p>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="save">Save report</button><button class="btn" id="print">Print / PDF</button><button class="btn" id="exp">Export file</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="unl">${P?'Library unlocked ✓':'Unlock VARA library'}</button><button class="btn" id="back3">← Adjust orientation</button></div>
+   <label class="f" for="notes">Consultant notes (appear in the report)</label><textarea id="notes" rows="4">${esc(S.meta.notes)}</textarea>`;
+  $('#save').onclick=saveReport;$('#print').onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here; open the Pages link to print')}};$('#exp').onclick=exportFile;$('#unl').onclick=()=>{if(!P)openModal()};$('#back3').onclick=()=>go(3);$('#notes').oninput=e=>{S.meta.notes=e.target.value;clearTimeout(S._nt);S._nt=setTimeout(buildReport,400)}}}
+function bindMeta(){$('#mc').oninput=e=>{S.meta.client=e.target.value;autosave()};$('#mp').oninput=e=>{S.meta.property=e.target.value;autosave()}}
+let comp=null;
+function bindOrient(){const o=S.orient,up=()=>{draw();orientLive();autosave()};
+ if($('#odeg')){$('#odeg').oninput=e=>{o.deg=norm(+e.target.value||0);up()};$('#omode').onchange=e=>{o.mode=e.target.value;up()};$('#odecl').oninput=e=>{o.decl=+e.target.value||0;up()}}
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{o.facing=+b.dataset.f;side();up()});if($('#ocoarse'))$('#ocoarse').onchange=e=>{o.coarse=e.target.checked;side();up()};
+ if($('#onorth')){$('#onorth').oninput=e=>{o.north=+e.target.value;up()};[['m5',-5],['m1',-1],['p1',1],['p5',5]].forEach(([id,d])=>$('#'+id).onclick=()=>{o.north=norm(o.north+d);$('#onorth').value=Math.round(o.north);up()});$('#ounc').onchange=e=>{o.dragUnc=+e.target.value;up()}}
+ if($('#pstart')){$('#pstart').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}const h=ev=>{let hd=ev.webkitCompassHeading!=null?ev.webkitCompassHeading:(ev.absolute&&ev.alpha!=null?norm(360-ev.alpha):null);if(hd==null)return;comp=hd;const L=$('#live');if(L){L.textContent=Math.round(hd)+'°';$('#pcap').disabled=false}};addEventListener('deviceorientationabsolute',h);addEventListener('deviceorientation',h);setTimeout(()=>{if(comp==null&&$('#live'))$('#live').textContent='No compass found'},2500)}catch(e){toast('Compass permission refused or unavailable')}};$('#pcap').onclick=()=>{if(comp==null)return;o.deg=Math.round(comp);o.method='phone';toast('Captured '+o.deg+'°');up()}}}
+function orientLive(){const el=$('#olive');if(!el)return;const n=computeNorth();if(n==null){el.textContent='Waiting for the main door to be marked.';return}
+ let t=`True north on the plan: <b>${Math.round(n)}°</b> clockwise from the top of the drawing. Margin ±${uncertainty()}°.`;
+ if(S.door){const aout=norm(angOf(S.door.ax-S.door.x,S.door.ay-S.door.y)+180),b=norm(aout-n);t+=`<br>Main door faces <b>${Z[Math.floor(((b+11.25)%360)/22.5)]}</b> (${Math.round(b)}°).`}
+ if(S.orient.method==='drag'&&$('#onorth'))$('#onorth').value=Math.round(n);el.innerHTML=t}
+/* ---------- report ---------- */
+function planImage(north,maxPx=1100){const c=centre(),d=Math.hypot(S.w,S.h),k=maxPx/d,cvs=document.createElement('canvas');cvs.width=cvs.height=Math.round(d*k);const g=cvs.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cvs.width,cvs.height);
+ g.save();g.translate(cvs.width/2,cvs.height/2);g.scale(k,k);g.rotate(rad(-north));g.translate(-c[0],-c[1]);g.drawImage(S.img,0,0);drawChakra(g,c,north,d,k,true);drawMarkup(g,k,{clean:1,rot:rad(-north)});g.fillStyle='#fff';g.strokeStyle='#0b1020';g.lineWidth=2/k;g.beginPath();g.arc(c[0],c[1],8/k,0,7);g.fill();g.stroke();g.restore();drawRose(g,cvs.width,cvs.height,north,uncertainty());return cvs.toDataURL('image/jpeg',.88)}
+function robust(north,unc){const A0=analyse(north),Am=analyse(norm(north-unc)),Ap=analyse(norm(north+unc));
+ const rooms=A0.rooms.map((o,i)=>{const zs=[Am.rooms[i].z,o.z,Ap.rooms[i].z],vs=[Am.rooms[i].v,o.v,Ap.rooms[i].v];return{...o,zr:[...new Set(zs)].map(z=>Z[z]),vr:[Math.min(...vs),Math.max(...vs)],stable:new Set(vs).size===1}});
+ const doorR=A0.door?[...new Set([Am.door.k,A0.door.k,Ap.door.k])]:[];return{...A0,rooms,doorR,idx:index(A0),idxR:[index(Am).score,index(Ap).score]}}
+function buildReport(){const north=computeNorth();if(north==null)return;const unc=uncertainty(),R=robust(north,unc),img=planImage(north);S.last={north,unc,R,img,at:S.last&&S.last.id===S.id?S.last.at:new Date()};renderReport(S.last)}
+function renderReport(L){const{R,img,north,unc}=L,o=S.orient,date=new Date(L.at),mth={degree:'Compass degree at the main door',facing:'Main door facing direction',drag:'Aligned by hand',phone:'Phone compass at the main door'}[o.method];
+ const strengths=[],concerns=[],border=[];
+ R.rooms.forEach(x=>{const n=esc(x.r.name||TYPES[x.r.type][0]);if(x.v>=3)strengths.push(`${n} sits in ${Z[x.z]} (${VER[x.v][0].toLowerCase()} for a ${TYPES[x.r.type][0].toLowerCase()})`);if(x.v<=1)concerns.push(`${n} in ${Z[x.z]}: ${VER[x.v][0].toLowerCase()}`);if(!x.stable)border.push(`${n}: ${x.zr.join(' / ')} within ±${unc}°`)});
+ const cr=R.rooms.find(x=>x.atCentre);if(!cr||['living','foyer','dining','balcony'].includes(cr.r.type))strengths.push('Centre of the home (Brahmasthan) is open');else concerns.push(`Centre of the home falls in ${esc(cr.r.name||TYPES[cr.r.type][0])}`);
+ if(R.door){(R.door.q==='good'?strengths:R.door.q==='bad'?concerns:border).push(`Main entrance on ${R.door.k} (${R.door.d}): ${QN[R.door.q].toLowerCase()}`)}
+ R.cuts.slice(0,2).forEach(c=>c.p>.06&&concerns.push(`Footprint cut or missing area towards ${Z[c.i]} (${Math.round(c.p*100)}% of the bounding box)`));
+ const rows=R.rooms.map(x=>{const e=EL[ZEL[x.z]],pe=P&&P.e[ZEL[x.z]];return`<tr><td><span class="sw" style="background:${TYPES[x.r.type][1]}"></span> <b>${esc(x.r.name||TYPES[x.r.type][0])}</b><br><span class="fine">${TYPES[x.r.type][0]}</span></td><td>${x.cov.slice(0,3).map(c=>`${Z[c.i]} ${Math.round(c.p*100)}%`).join('<br>')}</td><td><span class="pillc" style="background:${VER[x.v][1]}">${VER[x.v][0]}</span>${x.stable?'':`<br><span class="fine">${VER[x.vr[0]][0]}–${VER[x.vr[1]][0]} within margin</span>`}${x.atCentre?'<br><span class="fine">On the centre</span>':''}</td>
+  <td>${e.n} · use ${e.cols.join(', ').toLowerCase()} · support with ${EL[e.sup].n.toLowerCase()} · avoid ${EL[e.kill].cols.join('/').toLowerCase()}${pe?`<br><span class="fine">Shape ${esc(pe.shape)} · strip ${esc(pe.strip)}${x.r.type==='kitchen'?' · platform '+esc(pe.plat):''}</span>`:''}${P?`<br><span class="fine">${esc(P.z[x.z].t)}</span>`:''}<br><span class="fine">${esc(TIP[x.r.type]||'')}</span></td></tr>`}).join('');
+ const bars=R.idx.cat.map(c=>`<div class="r"><span>${c.name}</span><i><u style="width:${c.val*10}%"></u></i><b>${c.val.toFixed(1)}</b></div><div class="fine" style="margin:-3px 0 4px 158px">${esc(c.why)}</div>`).join('');
+ const stable=R.rooms.filter(x=>x.stable).length;
+ $('#report').innerHTML=`<div class="sheet"><div class="rh"><img src="assets/vara-logo-light.png" alt="VARA Vastu"><div><div class="k">VARA VASTU · ANGULAR DIVISION MAPPING REPORT</div><h2>${esc(S.meta.property||'Untitled property')}</h2>
+  <dl><dt>Prepared for</dt><dd>${esc(S.meta.client||'—')}</dd><dt>Date</dt><dd>${date.toLocaleDateString(undefined,{day:'2-digit',month:'long',year:'numeric'})}</dd><dt>Orientation</dt><dd>${mth} · north at ${Math.round(north)}° on the drawing · margin ±${unc}°</dd><dt>Classification</dt><dd>Private &amp; confidential</dd></dl></div></div>
+  <div class="rb"><div class="kp"><div><b>${R.idx.score.toFixed(1)}<small style="font-size:15px">/10</small></b><span>Indicative compliance index (${Math.min(R.idx.score,...R.idxR).toFixed(1)}–${Math.max(R.idx.score,...R.idxR).toFixed(1)} within margin)</span></div><div><b>${R.door?esc(R.doorR.join(' / ')):'—'}</b><span>Main entrance pada${R.door?' · '+QN[R.door.q]:''}</span></div><div><b>${stable}/${R.rooms.length}</b><span>findings stable across ±${unc}°</span></div><div><b>${Math.round(R.fill*100)}%</b><span>footprint regularity</span></div></div>
+  <h3>Plan with 16-zone overlay</h3><div class="fig"><img src="${img}" alt="Plan rotated to true north with the 16 zones"><div><div class="bars">${bars}</div><p class="fine">Weighted from plot geometry, centre, entrance, kitchen, master suite, toilets and other spaces. Indicative only; the final VARA assessment adds site and family factors.</p></div></div>
+  <div class="two" style="margin-top:14px"><div class="box"><h4 style="color:#2f8a4a">Strengths</h4><ul>${strengths.map(s=>`<li>${s}</li>`).join('')||'<li>None identified</li>'}</ul></div><div class="box"><h4 style="color:#c23b33">Concerns</h4><ul>${concerns.map(s=>`<li>${s}</li>`).join('')||'<li>None identified</li>'}</ul></div></div>
+  ${border.length?`<div class="box" style="margin-top:12px"><h4 style="color:#b98a24">Borderline: confirm on site</h4><ul>${border.map(s=>`<li>${s}</li>`).join('')}</ul></div>`:''}
+  <h3>Main entrance</h3>${R.door?`<p>The main door sits in pada <b>${R.door.k}</b> (${R.door.d}) in the ${ZN[R.door.zone]} zone${R.doorR.length>1?`; within the ±${unc}° margin it could read as ${esc(R.doorR.join(' or '))}`:''}. ${P?`<br><i>“${esc(P.p[R.door.s][R.door.i])}”</i>`:'<span class="lock">The effect of this entrance is included once the VARA library is unlocked.</span>'}</p>`:'<p>No main door marked.</p>'}
+  <h3>Room by room</h3><table class="rt"><thead><tr><th>Space</th><th>Zones</th><th>Verdict</th><th>Element guide</th></tr></thead><tbody>${rows}</tbody></table>
+  ${S.meta.notes?`<h3>Consultant notes</h3><p style="white-space:pre-wrap">${esc(S.meta.notes)}</p>`:''}
+  <h3>How this report was made</h3><p class="fine">The home's centre was found from the marked outer boundary${S.includeBal?' (balconies included)':''}. The plan was turned to true north and divided into sixteen 22.5° zones; each marked space was sampled across its area and scored against VARA's placement rules, and the main door was read against the 32 entrance positions. Every finding was recomputed at north −${unc}° and +${unc}° so that results which could change with the orientation margin are flagged rather than hidden.</p>
+  <p class="fine">Vastu guidance is advisory and complements, but does not replace, structural, legal and financial due diligence. This report is confidential and prepared for the named client. VARA Vastu · Angular Division Vastu Consultancy.</p></div></div>`}
+/* ---------- saving: IndexedDB on this device + export/import files ---------- */
+const DB={open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('No storage'));const r=indexedDB.open('vara-mapper',1);r.onupgradeneeded=()=>{r.result.createObjectStore('reports',{keyPath:'id'});r.result.createObjectStore('draft')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ async tx(store,mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store),out=fn(s);t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error)})}};
+const pack=()=>({id:S.id||('r'+Date.now()),v:1,meta:S.meta,url:S.url,w:S.w,h:S.h,boundary:S.boundary,closed:S.closed,rooms:S.rooms,door:S.door,orient:S.orient,includeBal:S.includeBal,saved:new Date().toISOString(),score:S.last?S.last.R.idx.score:null});
+async function saveReport(){if(!S.last)buildReport();S.id=S.id||('r'+Date.now());try{await DB.tx('reports','readwrite',s=>s.put(pack()));toast('Saved to this device');listSaved()}catch(e){toast('Could not save here; use Export file instead')}}
+function exportFile(){const blob=new Blob([JSON.stringify(pack())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`VARA-${(S.meta.property||'report').replace(/[^\w-]+/g,'_')}.vara.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Export started (blocked inside some viewers)')}
+async function openPacked(o){Object.assign(S,{id:o.id,meta:o.meta||{client:'',property:'',notes:''},boundary:o.boundary||[],closed:!!o.closed,rooms:o.rooms||[],door:o.door||null,orient:Object.assign(S.orient,o.orient||{}),includeBal:!!o.includeBal,sel:null,last:null});await setImage(o.url,false);go(o.closed&&o.rooms&&o.rooms.length?4:2)}
+async function listSaved(target){let items=[];try{items=await DB.tx('reports','readonly',s=>s.getAll())||[]}catch(e){}items.sort((a,b)=>b.saved.localeCompare(a.saved));
+ const html=`<ul class="list saved">${items.map(r=>`<li><span><b>${esc(r.meta.property||'Untitled')}</b><br><small>${esc(r.meta.client||'')} · ${new Date(r.saved).toLocaleDateString()} · ${r.score!=null?r.score.toFixed(1)+'/10':'draft'}</small></span><span class="row"><button class="btn" data-open="${esc(r.id)}">Open</button><button class="btn" data-del="${esc(r.id)}" aria-label="Delete">✕</button></span></li>`).join('')||'<li><small>No saved reports on this device yet.</small></li>'}</ul><div class="row" style="margin-top:8px"><label class="btn">Import file<input type="file" accept=".json,application/json" hidden data-imp></label></div>`;
+ document.querySelectorAll(target||'#savedSide, #savedWrap .in').forEach(el=>{el.innerHTML=html;el.onclick=async e=>{const op=e.target.closest('[data-open]'),dl=e.target.closest('[data-del]');if(op){const r=items.find(x=>x.id===op.dataset.open);if(r)openPacked(r)}if(dl){await DB.tx('reports','readwrite',s=>s.delete(dl.dataset.del));listSaved(target)}};const imp=el.querySelector('[data-imp]');imp.onchange=async ev=>{try{const o=JSON.parse(await ev.target.files[0].text());if(!o.url||!o.boundary)throw 0;o.id='r'+Date.now();await DB.tx('reports','readwrite',s=>s.put(o)).catch(()=>{});openPacked(o);toast('Imported')}catch(err){toast('That file is not a VARA mapping')}}})}
+let asT;function autosave(){clearTimeout(asT);asT=setTimeout(()=>{if(!S.url)return;DB.tx('draft','readwrite',s=>s.put(pack(),'current')).catch(()=>{})},800)}
+/* ---------- vault ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pass){const enc=new TextEncoder(),base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(VAULT.s),iterations:VAULT.i,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(VAULT.iv)},key,b64(VAULT.ct))))}
+const modal=$('#modal');function openModal(){$('#perr').textContent='';$('#pw').value='';modal.classList.add('open');setTimeout(()=>$('#pw').focus(),30)}
+$('#mcancel').onclick=()=>modal.classList.remove('open');modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+$('#mform').addEventListener('submit',async e=>{e.preventDefault();try{P=await decrypt($('#pw').value);try{sessionStorage.setItem('vara-k',$('#pw').value)}catch(x){}modal.classList.remove('open');toast('Library unlocked');if(S.step===4){buildReport();side()}}catch(x){$('#perr').textContent='That password is not correct.'}});
+(async()=>{let k=null;try{k=sessionStorage.getItem('vara-k')}catch(e){}if(k&&VAULT&&window.crypto&&crypto.subtle){try{P=await decrypt(k)}catch(e){}}
+ try{const d=await DB.tx('draft','readonly',s=>s.get('current'));if(d&&d.url){const t=$('#toast');openPacked(d).then(()=>toast('Restored your last mapping'))}}catch(e){}})();
+side();
+}
+</script>
+</body>
+</html>
